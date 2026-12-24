@@ -43,7 +43,7 @@ JsonnetOptions class >> help [
 Usage: jsonnet [options] FILE
        jsonnet [options] --exec CODE
 
-FILE is below the root. With - or without FILE, the program comes from the standard input.
+FILE is relative to the root. With - or without FILE, the program comes from the standard input.
 
   -h, --help               Write this text
   -e, --exec               FILE is the text of a program
@@ -60,7 +60,7 @@ Inputs:
   -A, --tla-str N=TEXT     Give a string to the parameter N of the program
       --tla-code N=CODE    Give the value of an expression to the parameter N
       --ext-str-file, --ext-code-file, --tla-str-file, --tla-code-file N=FILE
-                           The same, with the content of a file below the root
+                           The same, with the content of a file. FILE is relative to the root
 
 Imports:
       --root DIR           Imports read files below DIR only. Without it, below the working directory

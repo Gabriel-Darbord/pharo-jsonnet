@@ -91,8 +91,13 @@ JsonnetDirectoryResolver >> prefixOf: aString [
 
 { #category : 'private' }
 JsonnetDirectoryResolver >> read: aFileReference atMost: aNumber [
+	"A file is read in parts, because its size does not say how much there is to read when it is a device or when it grows."
 
-	^ [ aFileReference binaryReadStreamDo: [ :stream | stream next: aNumber ] ]
+	^ [
+		  aFileReference binaryReadStreamDo: [ :stream |
+				  ByteArray streamContents: [ :bytes |
+						  [ stream atEnd or: [ bytes position >= aNumber ] ] whileFalse: [
+							  bytes nextPutAll: (stream next: (65536 min: aNumber - bytes position)) ] ] ] ]
 		  on: FileException
 		  do: [ self fail: 'the file cannot be read' ]
 ]
