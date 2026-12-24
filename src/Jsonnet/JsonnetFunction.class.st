@@ -68,6 +68,13 @@ JsonnetFunction >> failUnbound: aString at: aLocation frame: aFrame [
 ]
 
 { #category : 'tracing' }
+JsonnetFunction >> freeNames [
+	"Answer the names that my code uses from my outer scope."
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'tracing' }
 JsonnetFunction >> isValue: aValue [
 	"Answer whether a variable with aValue gives me my name in a trace."
 
@@ -78,6 +85,13 @@ JsonnetFunction >> isValue: aValue [
 JsonnetFunction >> jsonnetType [
 
 	^ #function
+]
+
+{ #category : 'tracing' }
+JsonnetFunction >> outerScope [
+	"Answer the scope in which I was written, or nil."
+
+	^ self subclassResponsibility
 ]
 
 { #category : 'accessing' }
@@ -95,6 +109,13 @@ JsonnetFunction >> positionOf: anArgument at: index [
 { #category : 'calling' }
 JsonnetFunction >> thunkNamed: aString applyingTo: thunks [
 	"Answer a thunk for my answer. Nothing is evaluated yet."
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'tracing' }
+JsonnetFunction >> traceNameIn: aFrame [
+	"Answer how a stack trace names me."
 
 	^ self subclassResponsibility
 ]
