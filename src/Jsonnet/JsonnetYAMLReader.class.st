@@ -5,8 +5,10 @@ I know the part of YAML 1.2 that configuration files use: block and flow collect
 
 A plain scalar is null, true, false, a number as JSON writes it, or else a string. So `yes`, `~`, `0x10` and `1_000` are strings, as in the reference implementation.
 
+My location is that of the call, and the objects that I make keep it as their origin.
+
 ```smalltalk
-JsonnetYAMLReader read: 'a: 1' ifError: [ :message | message ]
+JsonnetYAMLReader read: 'a: 1' at: JsonnetLocation unset ifError: [ :message | message ]
 ```
 "
 Class {
@@ -18,7 +20,8 @@ Class {
 		'last',
 		'column',
 		'depth',
-		'errorBlock'
+		'errorBlock',
+		'location'
 	],
 	#category : 'Jsonnet-Library',
 	#package : 'Jsonnet',
@@ -33,11 +36,11 @@ JsonnetYAMLReader class >> maximumDepth [
 ]
 
 { #category : 'reading' }
-JsonnetYAMLReader class >> read: aString ifError: aBlock [
+JsonnetYAMLReader class >> read: aString at: aLocation ifError: aBlock [
 	"Answer the value of aString, an array when it is a stream of documents, or evaluate aBlock with a description of what is wrong."
 
 	^ (self new
-		   setText: aString errorBlock: [ :message | ^ aBlock value: message ];
+		   setText: aString location: aLocation errorBlock: [ :message | ^ aBlock value: message ];
 		   yourself) readStream
 ]
 
@@ -290,9 +293,7 @@ JsonnetYAMLReader >> nextLineOfQuoted [
 { #category : 'private' }
 JsonnetYAMLReader >> objectWith: aDictionary [
 
-	^ JsonnetObject withLayer: (JsonnetValueLayer new
-			   values: aDictionary;
-			   yourself)
+	^ JsonnetObject withLayer: (JsonnetValueLayer values: aDictionary location: location)
 ]
 
 { #category : 'scanning' }
@@ -681,8 +682,9 @@ JsonnetYAMLReader >> readStream [
 ]
 
 { #category : 'initialization' }
-JsonnetYAMLReader >> setText: aString errorBlock: aBlock [
+JsonnetYAMLReader >> setText: aString location: aLocation errorBlock: aBlock [
 
+	location := aLocation.
 	errorBlock := aBlock.
 	depth := 0.
 	lines := (aString copyReplaceAll: String crlf with: String lf) splitOn: Character lf.

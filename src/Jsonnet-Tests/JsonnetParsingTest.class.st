@@ -101,6 +101,20 @@ JsonnetParsingTest >> testDepth [
 ]
 
 { #category : 'tests' }
+JsonnetParsingTest >> testHalfOfASurrogatePair [
+	"A string of a program can have one, and a JSON text cannot."
+
+	self assert: 'std.parseJson("\"" + std.char(55295) + "\"") == std.char(55295)' evaluatesTo: true.
+	#( 'std.char(55296)' 'std.char(57343)' ) do: [ :each |
+			| message |
+			message := (self errorOf: 'local half = ' , each , '; std.parseJson("\"" + half + "\"")') messageText.
+			self
+				assert: (message copyUpTo: $;)
+				equals:
+				'[json.exception.parse_error.101] parse error at line 1, column 3: syntax error while parsing value - invalid string: ill-formed UTF-8 byte' ]
+]
+
+{ #category : 'tests' }
 JsonnetParsingTest >> testJSON [
 
 	self assertDocuments: self jsonExamples

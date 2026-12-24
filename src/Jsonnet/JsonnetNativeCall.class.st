@@ -395,14 +395,14 @@ JsonnetNativeCall >> object: anObject has: aString withHidden: aBoolean [
 JsonnetNativeCall >> parseJSON: aString [
 
 	<jsonnetFunction: 'parseJson' parameters: 'str' types: 'string'>
-	^ JsonnetJSONReader read: aString ifError: [ :message | self fail: message ]
+	^ JsonnetJSONReader read: aString at: location ifError: [ :message | self fail: message ]
 ]
 
 { #category : 'strings' }
 JsonnetNativeCall >> parseYAML: aString [
 
 	<jsonnetFunction: 'parseYaml' parameters: 'str' types: 'string'>
-	^ JsonnetYAMLReader read: aString ifError: [ :message | self fail: message ]
+	^ JsonnetYAMLReader read: aString at: location ifError: [ :message | self fail: message ]
 ]
 
 { #category : 'numbers' }

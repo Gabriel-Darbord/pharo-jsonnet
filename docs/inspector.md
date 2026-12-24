@@ -32,3 +32,10 @@ origins last location printString. "'shop.jsonnet:1:3-11'"
 ```
 
 The first origin gives the value. The others are overridden, but `super` can still ask for them.
+
+No program has the fields that `std.parseJson` and `std.parseYaml` read. Their origin is the place of the call:
+
+```smalltalk
+result := JsonnetInterpreter new run: '{ port: 80 } + std.parseJson(''{"port": 81}'')' named: 'shop.jsonnet'.
+(result root originsOf: 'port') first location printString. "'shop.jsonnet:1:16-45'"
+```

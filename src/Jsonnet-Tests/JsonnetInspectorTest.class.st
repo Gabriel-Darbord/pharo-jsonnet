@@ -65,6 +65,23 @@ JsonnetInspectorTest >> testEvaluateOneField [
 ]
 
 { #category : 'tests' }
+JsonnetInspectorTest >> testFieldsOfParsedText [
+	"No program has these fields, so their place is that of the call."
+
+	| tree |
+	tree := self treeOf:
+		        (JsonnetInterpreter new
+			         run: '{ port: 80, name: "web" } + std.parseJson("{\"port\": 81}") + std.parseYaml("size: 2")'
+			         named: 'p').
+	self
+		assert: (tree roots collect: [ :each | self textsOf: each in: tree ])
+		equals: #( #( 'name' 'not evaluated' ':' 'p:1:13-24' '' ) #( 'port' 'not evaluated' ':' 'p:1:29-60' 'p:1:3-11' )
+			   #( 'size' 'not evaluated' ':' 'p:1:63-87' '' ) ).
+	tree roots second evaluate.
+	self assert: tree roots second valueText equals: '81'
+]
+
+{ #category : 'tests' }
 JsonnetInspectorTest >> testFieldsWithoutEvaluation [
 
 	| result tree steps |

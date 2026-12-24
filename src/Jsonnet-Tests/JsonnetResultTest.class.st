@@ -66,6 +66,16 @@ JsonnetResultTest >> testOrigins [
 ]
 
 { #category : 'tests' }
+JsonnetResultTest >> testOriginsOfParsedText [
+
+	| origins |
+	origins := (interpreter run: 'std.parseJson("{\"a\": 1}") + { a+: 2 }' named: 'p') root originsOf: 'a'.
+	self assertCollection: (origins collect: [ :each | each printString ]) equals: #( 'a+: at p:1:33-38' 'a: at p:1:1-28' ).
+	origins := (interpreter run: 'std.parseYaml("a: 1")' named: 'p') root originsOf: 'a'.
+	self assertCollection: (origins collect: [ :each | each printString ]) equals: #( 'a: at p:1:1-22' )
+]
+
+{ #category : 'tests' }
 JsonnetResultTest >> testResultIsLazy [
 
 	| result |

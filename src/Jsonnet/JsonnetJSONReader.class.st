@@ -3,10 +3,10 @@ I read a JSON text for std.parseJson.
 
 I accept the same texts as the reference implementation, which uses the library nlohmann::json 3.6.1, and describe an error in the words of that library, because a program shows them. A line and a column count the bytes that are read when the error is found.
 
-My position is that of the last byte that is read. My start is where the text begins that an error shows as the last one read.
+My position is that of the last byte that is read. My start is where the text begins that an error shows as the last one read. My location is that of the call, and the objects that I make keep it as their origin.
 
 ```smalltalk
-JsonnetJSONReader read: '[1, 2]' ifError: [ :message | message ] ""an Array(a JsonnetThunk a JsonnetThunk)""
+JsonnetJSONReader read: '[1, 2]' at: JsonnetLocation unset ifError: [ :message | message ] ""an Array(a JsonnetThunk a JsonnetThunk)""
 ```
 "
 Class {
@@ -19,7 +19,8 @@ Class {
 		'token',
 		'value',
 		'errorBlock',
-		'depth'
+		'depth',
+		'location'
 	],
 	#category : 'Jsonnet-Library',
 	#package : 'Jsonnet',
@@ -41,11 +42,11 @@ JsonnetJSONReader class >> maximumDepth [
 ]
 
 { #category : 'reading' }
-JsonnetJSONReader class >> read: aString ifError: aBlock [
+JsonnetJSONReader class >> read: aString at: aLocation ifError: aBlock [
 	"Answer the value of aString as a program has it, or evaluate aBlock with a description of what is wrong."
 
 	^ (self new
-		   setText: aString errorBlock: [ :message | ^ aBlock value: message ];
+		   setText: aString location: aLocation errorBlock: [ :message | ^ aBlock value: message ];
 		   yourself) read
 ]
 
@@ -98,6 +99,13 @@ JsonnetJSONReader >> failIn: aString expected: aTokenName [
 JsonnetJSONReader >> hexadecimalError [
 
 	^ 'invalid string: ''\u'' must be followed by 4 hex digits'
+]
+
+{ #category : 'strings' }
+JsonnetJSONReader >> isAfterLeadOfSurrogate [
+	"Answer whether the byte before this one starts half of a surrogate pair, if this one is 16rA0 or more. The bytes come from a string, which can have no other wrong sequence."
+
+	^ (bytes at: position - 1) = 16rED
 ]
 
 { #category : 'errors' }
@@ -208,9 +216,7 @@ JsonnetJSONReader >> readObject [
 					self nextToken.
 					self readFieldInto: values ].
 			token = '''}''' ifFalse: [ self failIn: 'object' expected: '''}''' ] ].
-	^ JsonnetObject withLayer: (JsonnetValueLayer new
-			   values: values;
-			   yourself)
+	^ JsonnetObject withLayer: (JsonnetValueLayer values: values location: location)
 ]
 
 { #category : 'reading' }
@@ -315,6 +321,7 @@ JsonnetJSONReader >> scanString [
 	[ (byte := self nextByte) = 34 ] whileFalse: [
 			byte ifNil: [ ^ self scanError: 'invalid string: missing closing quote' ].
 			byte < 32 ifTrue: [ ^ self scanError: (self controlCharacterError: byte) ].
+			(byte >= 16rA0 and: [ self isAfterLeadOfSurrogate ]) ifTrue: [ ^ self scanError: 'invalid string: ill-formed UTF-8 byte' ].
 			byte = 92
 				ifTrue: [ (self scanEscapeOn: result) ifNotNil: [ :message | ^ self scanError: message ] ]
 				ifFalse: [ result nextPut: byte ] ].
@@ -340,9 +347,10 @@ JsonnetJSONReader >> scanToken [
 ]
 
 { #category : 'initialization' }
-JsonnetJSONReader >> setText: aString errorBlock: aBlock [
+JsonnetJSONReader >> setText: aString location: aLocation errorBlock: aBlock [
 
 	bytes := JsonnetText encode: aString.
+	location := aLocation.
 	errorBlock := aBlock.
 	position := (bytes beginsWith: #[ 16rEF 16rBB 16rBF ])
 		            ifTrue: [ 3 ]
