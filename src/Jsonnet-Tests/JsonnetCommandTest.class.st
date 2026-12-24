@@ -88,6 +88,15 @@ JsonnetCommandTest >> tearDown [
 ]
 
 { #category : 'tests' }
+JsonnetCommandTest >> testArgumentsWithOtherCharacters [
+
+	| text |
+	text := String with: (Character value: 233) with: (Character value: 128512).
+	self execute: { '--string'. '--ext-str'. 'x=' , text. '--exec'. 'std.extVar("x")' }.
+	self assertOutput: { text }
+]
+
+{ #category : 'tests' }
 JsonnetCommandTest >> testErrorInAPart [
 	"The first field is ready before the second one fails, but the output stays empty."
 

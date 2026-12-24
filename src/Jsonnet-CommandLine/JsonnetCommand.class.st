@@ -34,13 +34,6 @@ JsonnetCommand class >> commandSpecification [
 		  yourself
 ]
 
-{ #category : 'accessing' }
-JsonnetCommand >> arguments [
-	"The arguments come as bytes."
-
-	^ (self positional: #ARGUMENTS) collect: [ :each | each asByteArray utf8Decoded ] as: Array
-]
-
 { #category : 'executing' }
 JsonnetCommand >> documents [
 
@@ -55,7 +48,7 @@ JsonnetCommand >> execute [
 	| text lines |
 	lines := JsonnetRuntimeError maximumLines.
 	text := [
-	        options := JsonnetOptions from: self arguments.
+	        options := JsonnetOptions from: (self positional: #ARGUMENTS).
 	        lines := options numberOf: '--max-trace' ifAbsent: [ lines ].
 	        self text ]
 		        on: JsonnetCommandError , JsonnetError
