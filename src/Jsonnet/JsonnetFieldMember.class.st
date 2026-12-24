@@ -1,5 +1,5 @@
 "
-I am a field of an object as it is written: a: 1, a+: 1, [""a"" + b]:: 1. My name is an expression. My source is the text of a name that is not computed, by which the parser finds duplicates.
+I am a field of an object as it is written: a: 1, a+: 1, [""a"" + b]:: 1. My name is an expression.
 "
 Class {
 	#name : 'JsonnetFieldMember',
@@ -8,8 +8,7 @@ Class {
 		'name',
 		'visibility',
 		'isAdditive',
-		'isComputed',
-		'source'
+		'isComputed'
 	],
 	#category : 'Jsonnet-Syntax',
 	#package : 'Jsonnet',
@@ -72,18 +71,6 @@ JsonnetFieldMember >> name [
 JsonnetFieldMember >> name: aString [
 
 	name := aString
-]
-
-{ #category : 'accessing' }
-JsonnetFieldMember >> source [
-
-	^ source
-]
-
-{ #category : 'accessing' }
-JsonnetFieldMember >> source: aNode [
-
-	source := aNode
 ]
 
 { #category : 'accessing' }

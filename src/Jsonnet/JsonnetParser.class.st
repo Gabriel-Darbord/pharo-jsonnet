@@ -143,16 +143,6 @@ JsonnetParser >> checkDepth: depth [
 	depth >= self class maximumDepth ifTrue: [ self fail: 'Exceeded maximum parse depth limit.' at: self peek location ]
 ]
 
-{ #category : 'private - objects' }
-JsonnetParser >> checkName: aToken of: aField after: members [
-	"Two names are the same when they are written the same way, whatever their quotes."
-
-	aField isComputed ifTrue: [ ^ self ].
-	aField source: aToken text.
-	(members anySatisfy: [ :each | each isField and: [ each source = aToken text ] ]) ifTrue: [
-		self fail: 'duplicate field: ' , aToken text at: aToken location ]
-]
-
 { #category : 'private - tokens' }
 JsonnetParser >> expect: aSymbol [
 
@@ -331,12 +321,11 @@ JsonnetParser >> parseBinary: anOperator after: aNode from: start depth: depth [
 
 { #category : 'private - greedy' }
 JsonnetParser >> parseBindingAfter: bindings depth: depth [
-	"Add a binding to bindings, and answer whether another one follows. A function gets its location, which is that of the whole local, once this is known."
+	"Add a binding to bindings, a dictionary, and answer whether another one follows. A function gets its location, which is that of the whole local, once this is known."
 
 	| name parameters expression end |
 	name := self expect: #IDENTIFIER.
-	(bindings anySatisfy: [ :each | each name = name text ]) ifTrue: [
-		self fail: 'duplicate local var: ' , name text at: name location ].
+	bindings at: name text ifPresent: [ self fail: 'duplicate local var: ' , name text at: name location ].
 	(self accept: #'(') ifTrue: [ parameters := self parseParameters: depth of: 'function' ].
 	self expectEquals.
 	expression := self parseExpression: depth + 1.
@@ -346,7 +335,7 @@ JsonnetParser >> parseBindingAfter: bindings depth: depth [
 				              parameters: parameters;
 				              body: expression;
 				              yourself ].
-	bindings add: (JsonnetBinding new
+	bindings at: name text put: (JsonnetBinding new
 			 name: name text;
 			 expression: expression;
 			 yourself).
@@ -458,7 +447,7 @@ JsonnetParser >> parseFalse: aToken depth: depth [
 ]
 
 { #category : 'private - objects' }
-JsonnetParser >> parseField: aToken after: members depth: depth [
+JsonnetParser >> parseField: aToken into: aMemberList depth: depth [
 
 	| field isMethod |
 	field := JsonnetFieldMember new
@@ -471,8 +460,9 @@ JsonnetParser >> parseField: aToken after: members depth: depth [
 				 self parseOperatorOf: field at: aToken location.
 				 (isMethod and: [ field isAdditive ]) ifTrue: [
 					 self fail: 'cannot use +: syntax sugar in a method: ' , aToken text at: aToken location ].
-				 self checkName: aToken of: field after: members ]).
-	^ field
+				 field isComputed ifFalse: [
+					 aMemberList addFieldName: aToken text ifPresent: [ self fail: 'duplicate field: ' , aToken text at: aToken location ] ] ]).
+	aMemberList add: field
 ]
 
 { #category : 'private - objects' }
@@ -583,41 +573,42 @@ JsonnetParser >> parseIndexOf: aNode from: start depth: depth [
 JsonnetParser >> parseLocal: start depth: depth [
 
 	| bindings body |
-	bindings := OrderedCollection new.
+	bindings := OrderedDictionary new.
 	[ self parseBindingAfter: bindings depth: depth + 1 ] whileTrue.
 	body := self parseExpression: depth + 1.
 	bindings do: [ :each | each expression location isSet ifFalse: [ each expression location: (start to: body location) ] ].
 	^ JsonnetLocalNode new
 		  location: (start to: body location);
-		  bindings: bindings asArray;
+		  bindings: bindings values asArray;
 		  body: body;
 		  yourself
 ]
 
 { #category : 'private - objects' }
-JsonnetParser >> parseLocalMemberAfter: members depth: depth [
+JsonnetParser >> parseLocalMemberInto: aMemberList depth: depth [
 
 	| name body |
 	name := self expect: #IDENTIFIER.
-	(members anySatisfy: [ :each | each isLocal and: [ each name = name text ] ]) ifTrue: [
-		self fail: 'duplicate local var: ' , name text at: name location ].
+	aMemberList addLocalName: name text ifPresent: [ self fail: 'duplicate local var: ' , name text at: name location ].
 	body := self parseMethodBodyOf: 'function' depth: depth with: [ self expectEquals ].
-	^ JsonnetLocalMember new
-		  location: name location;
-		  name: name text;
-		  body: body;
-		  yourself
+	aMemberList add: (JsonnetLocalMember new
+			 location: name location;
+			 name: name text;
+			 body: body;
+			 yourself)
 ]
 
 { #category : 'private - objects' }
-JsonnetParser >> parseMember: aToken after: members depth: depth [
-	"Parse the member that aToken starts and add it to members."
+JsonnetParser >> parseMember: aToken into: aMemberList depth: depth [
+	"Parse the member that aToken starts and add it to aMemberList."
 
-	(aToken is: #local) ifTrue: [ ^ members add: (self parseLocalMemberAfter: members depth: depth) ].
-	(aToken is: #assert) ifTrue: [ ^ members add: (self parseAssertMember: depth) ].
+	(aToken is: #local) ifTrue: [ ^ self parseLocalMemberInto: aMemberList depth: depth ].
+	(aToken is: #assert) ifTrue: [
+			aMemberList add: (self parseAssertMember: depth).
+			^ self ].
 	((aToken is: #IDENTIFIER) or: [ (aToken is: #'[') or: [ aToken isString ] ]) ifFalse: [
 		self unexpected: aToken while: 'parsing field definition' ].
-	members add: (self parseField: aToken after: members depth: depth)
+	self parseField: aToken into: aMemberList depth: depth
 ]
 
 { #category : 'private - objects' }
@@ -651,23 +642,23 @@ JsonnetParser >> parseNumber: aToken depth: depth [
 { #category : 'private - objects' }
 JsonnetParser >> parseObject: aToken depth: depth [
 
-	| members hasComma token |
+	| list hasComma token |
 	self checkDepth: depth + 1.
-	members := OrderedCollection new.
+	list := JsonnetMemberList new.
 	hasComma := true.
 	[ (token := self next) is: #'}' ] whileFalse: [
 			(token is: #for) ifTrue: [
 					^ self
-						  parseObjectComprehensionOf: members
+						  parseObjectComprehensionOf: list members
 						  at: token
 						  from: aToken
 						  depth: depth + 1 ].
 			hasComma ifFalse: [ self fail: 'expected a comma before next field.' at: token location ].
-			self parseMember: token after: members depth: depth + 2.
+			self parseMember: token into: list depth: depth + 2.
 			hasComma := self accept: #, ].
 	^ JsonnetObjectLiteralNode new
 		  location: (aToken location to: token location);
-		  members: members asArray;
+		  members: list members;
 		  clauses: #(  );
 		  yourself
 ]
