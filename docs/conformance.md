@@ -112,7 +112,7 @@ go-jsonnet also has the hashes `std.sha1`, `std.sha256`, `std.sha512` and `std.s
 
 ## Differences of this library
 
-**Values are kept.** A field and the assertions of an object are evaluated once in a run, as in go-jsonnet. The C++ implementation evaluates them each time. The value is the same, but `std.trace` in a field writes one line here and can write several there.
+**Values are kept.** A field and the assertions of an object are evaluated once in a run, as in go-jsonnet. The C++ implementation evaluates them each time. The value is the same, but `std.trace` in a field writes one line here and can write several there. When a recursion through fields fills the stack, the message is the same, but the trace can show another place where the stack ended.
 
 **Limits.** This library has [limits](limits.md) that the others do not have. An external variable whose code needs itself stops here with `max stack frames exceeded.` The C++ implementation never ends.
 
