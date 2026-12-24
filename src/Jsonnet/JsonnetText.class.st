@@ -1,7 +1,9 @@
 "
 I hold the conversions between text and bytes that Jsonnet defines in its own way: UTF-8 with a replacement character for what is malformed, and the escapes of string literals.
 
-	JsonnetText decode: #[195 169] >>> 'é'
+```smalltalk
+JsonnetText decode: #[195 169] ""'é'""
+```
 "
 Class {
 	#name : 'JsonnetText',

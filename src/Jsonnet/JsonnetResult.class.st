@@ -1,7 +1,9 @@
 "
 I am the result of a run. The program was evaluated as far as its outermost value. What is in it is evaluated when I am asked for it, so an error in a field can still come then.
 
-	(JsonnetInterpreter new run: '{ a: 1 }') json
+```smalltalk
+(JsonnetInterpreter new run: '{ a: 1 }') json
+```
 "
 Class {
 	#name : 'JsonnetResult',
@@ -65,6 +67,7 @@ JsonnetResult >> filesCollect: aBlock [
 			root
 				valueOf: name
 				at: self location
+				in: nil
 				frame: frame
 				do: [ :value :location :fieldFrame | files at: name put: (aBlock value: value value: location value: fieldFrame) ] ].
 	^ files

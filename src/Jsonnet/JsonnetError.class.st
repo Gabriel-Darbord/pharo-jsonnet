@@ -1,9 +1,11 @@
 "
 I am the superclass of what a Jsonnet program, or its input, can do wrong. Catch me around a compilation or an evaluation. #report answers the whole text, as the command line of the reference implementation prints it.
 
-	[ JsonnetInterpreter new evaluate: '{ a: b }' ]
-		on: JsonnetError
-		do: [ :error | error report ]
+```smalltalk
+[ JsonnetInterpreter new evaluate: '{ a: b }' ]
+	on: JsonnetError
+	do: [ :error | error report ]
+```
 "
 Class {
 	#name : 'JsonnetError',

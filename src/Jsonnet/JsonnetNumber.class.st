@@ -1,7 +1,9 @@
 "
 I read and write the numbers of Jsonnet, which are IEEE 754 doubles. I round once, to the nearest double, whatever the number of digits.
 
-	JsonnetNumber fromDecimal: '1.5e3' >>> 1500.0
+```smalltalk
+JsonnetNumber fromDecimal: '1.5e3' ""1500.0""
+```
 "
 Class {
 	#name : 'JsonnetNumber',

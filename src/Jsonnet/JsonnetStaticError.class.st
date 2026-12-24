@@ -1,9 +1,11 @@
 "
 I signal that a program is wrong before it runs: it does not parse, or it uses a name, self or super where there is none. I know the location of the fault.
 
-	[ JsonnetInterpreter new compile: 'local a = 1; b' ]
-		on: JsonnetStaticError
-		do: [ :error | error location line ]
+```smalltalk
+[ JsonnetProgram fromSource: 'local a = 1; b' named: 'a.jsonnet' ]
+	on: JsonnetStaticError
+	do: [ :error | error location line ] ""1""
+```
 "
 Class {
 	#name : 'JsonnetStaticError',

@@ -103,6 +103,20 @@ JsonnetLazinessTest >> testTailstrictNeedsNoStack [
 ]
 
 { #category : 'tests' }
+JsonnetLazinessTest >> testTraceThroughConditionOfComprehension [
+	"A turn after an added element has a line of its own, and a turn after a skipped one does not."
+
+	self
+		assert: '[x for x in [1, 2] if if x == 2 then error "two" else true]'
+		isReportedAs: #( 'RUNTIME ERROR: two' 'p:1:38-49 function <$aux_0>' 'p:1:2' ).
+	self assert: '[x for x in [1, 2] if if x == 2 then error "two" else false]' isReportedAs: #( 'RUNTIME ERROR: two'
+	   'p:1:38-49' ).
+	self
+		assert: '[x for x in [1] for y in [1, 2] if if y == 2 then error "two" else true]'
+		isReportedAs: #( 'RUNTIME ERROR: two' 'p:1:51-62 function <anonymous>' 'p:1:2' )
+]
+
+{ #category : 'tests' }
 JsonnetLazinessTest >> testTraceThroughForcedFields [
 
 	self

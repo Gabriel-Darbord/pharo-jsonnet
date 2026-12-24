@@ -73,11 +73,18 @@ JsonnetMachine >> countElements: aNumber at: aLocation in: aFrame [
 
 { #category : 'limits' }
 JsonnetMachine >> countStepAt: aLocation in: aFrame [
+	"Signal a JsonnetLimitExceeded when a run takes too long. A call, a delayed value and one turn of a comprehension are a step."
+
+	steps := steps + 1.
+	steps > limits steps ifTrue: [ self exceed: 'max evaluation steps exceeded.' at: aLocation in: aFrame ]
+]
+
+{ #category : 'limits' }
+JsonnetMachine >> enterAt: aLocation in: aFrame [
 	"Signal a JsonnetLimitExceeded when aFrame cannot start another evaluation."
 
 	aFrame depth >= limits stack ifTrue: [ self exceed: 'max stack frames exceeded.' at: aLocation in: aFrame ].
-	steps := steps + 1.
-	steps > limits steps ifTrue: [ self exceed: 'max evaluation steps exceeded.' at: aLocation in: aFrame ]
+	self countStepAt: aLocation in: aFrame
 ]
 
 { #category : 'library' }

@@ -44,6 +44,7 @@ JsonnetValueBuilder >> dictionaryFor: anObject at: aLocation frame: aFrame [
 			anObject
 				valueOf: name
 				at: aLocation
+				in: nil
 				frame: aFrame
 				do: [ :value :location :frame | dictionary at: name put: (self valueOf: value at: location frame: frame) ] ].
 	^ dictionary

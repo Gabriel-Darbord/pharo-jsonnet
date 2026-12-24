@@ -17,7 +17,7 @@ JsonnetErrorNode >> evaluateIn: aScope frame: aFrame [
 
 	| message |
 	message := expression evaluateIn: aScope frame: aFrame.
-	aFrame fail: (aFrame stringOf: message at: location) at: location
+	aFrame fail: (aFrame stringOf: message at: location in: aScope) at: location
 ]
 
 { #category : 'accessing' }

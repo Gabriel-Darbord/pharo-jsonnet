@@ -1,7 +1,9 @@
 "
 I am an operator between two expressions: a + b. Each operator has its subclass.
 
-	JsonnetBinaryNode classFor: '+'
+```smalltalk
+JsonnetBinaryNode classFor: '+' ""JsonnetAdditionNode""
+```
 "
 Class {
 	#name : 'JsonnetBinaryNode',

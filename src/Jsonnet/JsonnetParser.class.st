@@ -1,7 +1,9 @@
 "
 I build the syntax tree of a program from its tokens, by recursive descent, with the precedences and the nesting limit of the reference implementation.
 
-	JsonnetParser parse: '{ a: 1 + 2 }' file: 'a.jsonnet'
+```smalltalk
+JsonnetParser parse: '{ a: 1 + 2 }' file: 'a.jsonnet'
+```
 
 The tree still has every source form. #desugaredInObject: reduces it to the forms that are evaluated.
 "

@@ -1,14 +1,18 @@
 "
 I run Jsonnet programs. I hold what the caller decides: the inputs, where imports are found, and the limits. My answers are JsonnetResult instances.
 
-	JsonnetInterpreter new evaluate: '{ a: 1, b: self.a + 1 }'
+```smalltalk
+JsonnetInterpreter new evaluate: '{ a: 1, b: self.a + 1 }' ""an OrderedDictionary('a'->1 'b'->2)""
+```
 
 A run cannot reach anything that I was not given. It sees no environment variable, and it cannot import a file until I have a resolver.
 
-	JsonnetInterpreter new
-		externalVariable: 'stage' string: 'production';
-		resolver: (JsonnetDirectoryResolver on: 'config' asFileReference);
-		runFile: 'service.jsonnet'
+```smalltalk
+JsonnetInterpreter new
+	externalVariable: 'stage' string: 'production';
+	resolver: (JsonnetDirectoryResolver on: 'config' asFileReference);
+	runFile: 'service.jsonnet'
+```
 
 Every run starts from nothing. I can run a program, change an input and run it again.
 "

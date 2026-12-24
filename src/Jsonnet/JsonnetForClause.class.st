@@ -73,6 +73,7 @@ JsonnetForClause >> scopesIn: aScope of: aComprehension frame: aFrame do: aBlock
 
 	(aComprehension arrayOf: expression in: aScope frame: aFrame) do: [ :each |
 			| scope |
+			aFrame machine countStepAt: aComprehension location in: aFrame.
 			scope := JsonnetScope parent: aScope names: names.
 			scope at: 1 put: (JsonnetElementThunk named: name element: each in: aScope).
 			aBlock value: scope ]

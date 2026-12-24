@@ -1,7 +1,9 @@
 "
 I am a program that was read and checked: its syntax is right, its variables exist, and self, super and $ stand where they mean something.
 
-	JsonnetProgram fromSource: '{ a: 1, b: self.a }' named: 'a.jsonnet'
+```smalltalk
+JsonnetProgram fromSource: '{ a: 1, b: self.a }' named: 'a.jsonnet'
+```
 
 Running me changes nothing in me, so any number of runs can share me. My name is the file name that the locations of errors have, and imports are relative to its directory.
 "

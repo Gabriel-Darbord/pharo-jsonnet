@@ -5,7 +5,9 @@ A location without a line is unset. It may still have a name, such as 'During ma
 
 I print as the reference implementation prints me:
 
-	(JsonnetLocation file: 'a.jsonnet' line: 1 column: 3 endLine: 1 endColumn: 9) printString >>> 'a.jsonnet:1:3-9'
+```smalltalk
+(JsonnetLocation file: 'a.jsonnet' line: 1 column: 3 endLine: 1 endColumn: 9) printString ""'a.jsonnet:1:3-9'""
+```
 "
 Class {
 	#name : 'JsonnetLocation',

@@ -5,7 +5,9 @@ I know the part of YAML 1.2 that configuration files use: block and flow collect
 
 A plain scalar is null, true, false, a number as JSON writes it, or else a string. So `yes`, `~`, `0x10` and `1_000` are strings, as in the reference implementation.
 
-	JsonnetYAMLReader read: 'a: 1' ifError: [ :message | message ]
+```smalltalk
+JsonnetYAMLReader read: 'a: 1' ifError: [ :message | message ]
+```
 "
 Class {
 	#name : 'JsonnetYAMLReader',

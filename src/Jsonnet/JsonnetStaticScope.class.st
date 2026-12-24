@@ -3,7 +3,9 @@ I am what a place in a program can see, before evaluation: the names of one scop
 
 A run makes one JsonnetScope where I stand for one, so the depth and the index I find for a variable say where its value will be.
 
-	(JsonnetStaticScope new scopeWith: #( 'x' 'y' )) names
+```smalltalk
+(JsonnetStaticScope new scopeWith: #( 'x' 'y' )) names ""#('x' 'y')""
+```
 "
 Class {
 	#name : 'JsonnetStaticScope',

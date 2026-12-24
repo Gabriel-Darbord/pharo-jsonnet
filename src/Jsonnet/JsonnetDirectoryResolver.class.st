@@ -1,7 +1,9 @@
 "
 I find files on disk, below the directories that I was given and nowhere else.
 
-	JsonnetDirectoryResolver on: 'config' asFileReference
+```smalltalk
+JsonnetDirectoryResolver on: 'config' asFileReference
+```
 
 I refuse a path that leaves its directory, by `..`, by an absolute path or by a symbolic link, and I do so before the file is opened. My names are relative to my first directory. A library directory has a prefix, which is a part of the names of its files.
 

@@ -54,7 +54,7 @@ JsonnetFrame >> booleanFrom: aValue at: aLocation [
 JsonnetFrame >> callAt: aLocation context: aContext from: aScope [
 	"Answer a frame on top of me for aContext, which the code at aLocation needs. The variables that this code sees are those of aScope."
 
-	machine countStepAt: aLocation in: self.
+	machine enterAt: aLocation in: self.
 	^ self class basicNew
 		  setParent: self
 		  location: aLocation
@@ -85,6 +85,13 @@ JsonnetFrame >> fail: aString at: aLocation [
 	"Stop the run."
 
 	JsonnetRuntimeError signal: aString trace: (self traceFrom: aLocation)
+]
+
+{ #category : 'accessing' }
+JsonnetFrame >> freeNames [
+	"Answer the names that what I evaluate uses from its outer scope."
+
+	^ context freeNames
 ]
 
 { #category : 'tracing' }
@@ -146,6 +153,13 @@ JsonnetFrame >> number: aFloat at: aLocation [
 ]
 
 { #category : 'accessing' }
+JsonnetFrame >> outerScope [
+	"Answer the scope in which what I evaluate was written."
+
+	^ outerScope
+]
+
+{ #category : 'accessing' }
 JsonnetFrame >> parent [
 
 	^ parent
@@ -174,12 +188,17 @@ JsonnetFrame >> setParent: aFrame location: aLocation context: aContext callerSc
 ]
 
 { #category : 'checking' }
-JsonnetFrame >> stringOf: aValue at: aLocation [
+JsonnetFrame >> stringOf: aValue at: aLocation in: aScope [
 	"Answer the text that aValue has as a part of a string. aLocation is where an error in it is reported."
 
 	^ aValue jsonnetType == #string
 		  ifTrue: [ aValue ]
-		  ifFalse: [ JsonnetJSONWriter stringOf: aValue at: aLocation frame: self ]
+		  ifFalse: [
+				  JsonnetJSONWriter
+					  stringOf: aValue
+					  at: aLocation
+					  in: aScope
+					  frame: self ]
 ]
 
 { #category : 'evaluating' }

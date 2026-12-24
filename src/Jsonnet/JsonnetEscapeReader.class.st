@@ -1,8 +1,10 @@
 "
 I read the escapes of a string literal: \"" \' \\ \/ \b \f \n \r \t and \u with four hexadecimal digits, where two surrogates make one character. I signal a JsonnetStaticError at the location of the literal for any other.
 
-	String streamContents: [ :stream |
-		(JsonnetEscapeReader on: 'a\tb' at: JsonnetLocation new) readOn: stream ]
+```smalltalk
+String streamContents: [ :stream |
+	(JsonnetEscapeReader on: 'a\tb' at: JsonnetLocation new) readOn: stream ] ""'a	b'""
+```
 "
 Class {
 	#name : 'JsonnetEscapeReader',

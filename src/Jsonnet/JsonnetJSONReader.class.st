@@ -5,7 +5,9 @@ I accept the same texts as the reference implementation, which uses the library 
 
 My position is that of the last byte that is read. My start is where the text begins that an error shows as the last one read.
 
-	JsonnetJSONReader read: '[1, 2]' ifError: [ :message | message ]
+```smalltalk
+JsonnetJSONReader read: '[1, 2]' ifError: [ :message | message ] ""an Array(a JsonnetThunk a JsonnetThunk)""
+```
 "
 Class {
 	#name : 'JsonnetJSONReader',

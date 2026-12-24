@@ -27,8 +27,8 @@ JsonnetAdditionNode >> valueOf: leftValue with: rightValue in: aScope frame: aFr
 				  with: rightValue
 				  in: aScope
 				  frame: aFrame ].
-	leftString := aFrame stringOf: leftValue at: left location.
-	rightString := aFrame stringOf: rightValue at: right location.
+	leftString := aFrame stringOf: leftValue at: left location in: aScope.
+	rightString := aFrame stringOf: rightValue at: right location in: aScope.
 	aFrame machine countCharacters: leftString size + rightString size at: location in: aFrame.
 	^ leftString , rightString
 ]
@@ -42,6 +42,8 @@ JsonnetAdditionNode >> valueOfArray: leftValue with: rightValue in: aScope frame
 
 { #category : 'evaluating' }
 JsonnetAdditionNode >> valueOfObject: leftValue with: rightValue frame: aFrame [
+	"The layers count as elements: an object that is added to itself again and again has twice as many each time."
 
+	aFrame machine countElements: leftValue layers size + rightValue layers size at: location in: aFrame.
 	^ leftValue extendedWith: rightValue
 ]

@@ -1,7 +1,9 @@
 "
 I find files that are in memory, for tests and for programs that come from a database.
 
-	(JsonnetMemoryResolver files: { 'lib/a.libsonnet' -> '{ a: 1 }' }) resolve: 'a.libsonnet' from: 'lib/b.libsonnet'
+```smalltalk
+(JsonnetMemoryResolver files: { 'lib/a.libsonnet' -> '{ a: 1 }' }) resolve: 'a.libsonnet' from: 'lib/b.libsonnet'
+```
 
 My keys are paths with `/`, and my values are strings or byte arrays.
 "

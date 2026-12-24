@@ -192,6 +192,20 @@ JsonnetObject >> valueOf: aString at: aLocation in: aScope frame: aFrame [
 ]
 
 { #category : 'fields' }
+JsonnetObject >> valueOf: aString at: aLocation in: aScope frame: aFrame do: aBlock [
+	"Evaluate aBlock with the value of the field aString, where it is written, and the frame that it was evaluated in."
+
+	| index layer frame |
+	index := self indexOfLayerWith: aString from: 1.
+	layer := layers at: index.
+	frame := aFrame callAt: aLocation context: layer from: aScope.
+	aBlock
+		value: ((self cacheAt: index) at: aString ifAbsent: [ self evaluate: aString at: index frame: frame ])
+		value: (layer locationOf: aString or: aLocation)
+		value: frame
+]
+
+{ #category : 'fields' }
 JsonnetObject >> visibilities [
 	"Answer the visibility of all my fields by name. A layer that writes `:` keeps what a lower one says."
 

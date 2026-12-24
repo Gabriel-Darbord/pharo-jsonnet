@@ -8,7 +8,9 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'stream',
-		'isMultiline'
+		'isMultiline',
+		'outerFrame',
+		'outerScope'
 	],
 	#category : 'Jsonnet-Results',
 	#package : 'Jsonnet',
@@ -50,6 +52,19 @@ JsonnetJSONWriter class >> stringOf: aValue at: aLocation frame: aFrame [
 		  isMultiline: false
 		  at: aLocation
 		  frame: aFrame
+]
+
+{ #category : 'writing' }
+JsonnetJSONWriter class >> stringOf: aValue at: aLocation in: aScope frame: aFrame [
+	"Answer the JSON of aValue on one line, as a value has it inside a string. The code that needs it sees the variables of aScope."
+
+	^ String streamContents: [ :stream |
+			  (self on: stream isMultiline: false)
+				  startIn: aScope frame: aFrame;
+				  write: aValue
+				  at: aLocation
+				  frame: aFrame
+				  indent: '' ]
 ]
 
 { #category : 'writing' }
@@ -103,6 +118,13 @@ JsonnetJSONWriter >> indentAfter: aString [
 ]
 
 { #category : 'private' }
+JsonnetJSONWriter >> scopeOf: aFrame [
+	"Answer the variables that the code of aFrame sees. A value inside another one is asked for by no code."
+
+	^ aFrame == outerFrame ifTrue: [ outerScope ]
+]
+
+{ #category : 'private' }
 JsonnetJSONWriter >> separate [
 
 	stream nextPut: $,.
@@ -116,6 +138,14 @@ JsonnetJSONWriter >> setStream: aStream isMultiline: aBoolean [
 
 	stream := aStream.
 	isMultiline := aBoolean
+]
+
+{ #category : 'initialization' }
+JsonnetJSONWriter >> startIn: aScope frame: aFrame [
+	"The code that aFrame runs, and that needs the text, sees the variables of aScope. They give an object its name in a trace."
+
+	outerScope := aScope.
+	outerFrame := aFrame
 ]
 
 { #category : 'private' }
@@ -163,7 +193,7 @@ JsonnetJSONWriter >> writeArray: anArray at: aLocation frame: aFrame indent: aSt
 	anArray
 		do: [ :each |
 				| frame |
-				frame := aFrame callAt: aLocation context: each from: nil.
+				frame := aFrame callAt: aLocation context: each from: (self scopeOf: aFrame).
 				stream nextPutAll: inner.
 				self
 					write: (each valueOn: frame)
@@ -179,7 +209,7 @@ JsonnetJSONWriter >> writeArray: anArray at: aLocation frame: aFrame indent: aSt
 JsonnetJSONWriter >> writeObject: anObject at: aLocation frame: aFrame indent: aString [
 
 	| names inner |
-	anObject checkAssertionsAt: aLocation in: nil frame: aFrame.
+	anObject checkAssertionsAt: aLocation in: (self scopeOf: aFrame) frame: aFrame.
 	names := anObject fieldNamesWithHidden: false.
 	names ifEmpty: [ ^ stream nextPutAll: '{ }' ].
 	inner := self indentAfter: aString.
@@ -193,6 +223,7 @@ JsonnetJSONWriter >> writeObject: anObject at: aLocation frame: aFrame indent: a
 				anObject
 					valueOf: each
 					at: aLocation
+					in: (self scopeOf: aFrame)
 					frame: aFrame
 					do: [ :value :location :frame |
 							self

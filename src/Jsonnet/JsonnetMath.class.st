@@ -3,7 +3,9 @@ I compute the functions of numbers that Jsonnet has.
 
 My answers are the doubles nearest to the exact results, on every platform. Pharo has some of these functions only with a larger error, and the results of the C library differ in the last digit from system to system. I compute with integers that stand for a number times 2 to the power of 200.
 
-	JsonnetMath raise: 2.0 to: 0.5 >>> 1.4142135623730951
+```smalltalk
+JsonnetMath raise: 2.0 to: 0.5 ""1.4142135623730951""
+```
 "
 Class {
 	#name : 'JsonnetMath',

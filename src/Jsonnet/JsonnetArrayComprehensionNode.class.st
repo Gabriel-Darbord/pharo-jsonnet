@@ -13,6 +13,14 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'testing' }
+JsonnetArrayComprehensionNode >> areConditionsAfter: index [
+	"Answer whether the clause at index is the last for, and conditions follow it."
+
+	^ index < clauses size and: [
+		  (clauses at: index) isFor and: [ (clauses allButFirst: index) noneSatisfy: [ :each | each isFor ] ] ]
+]
+
 { #category : 'evaluating' }
 JsonnetArrayComprehensionNode >> arrayOf: aNode in: aScope frame: aFrame [
 	"Answer the array that a clause goes through. The language defines a comprehension by functions that first compare the type of this value, which an error in it shows."
@@ -55,6 +63,12 @@ JsonnetArrayComprehensionNode >> collectFrom: index in: aScope frame: aFrame on:
 	index > clauses size ifTrue: [
 			aFrame machine countElements: 1 at: location in: aFrame.
 			^ aStream nextPut: (body thunkNamed: JsonnetThunk elementName in: aScope) ].
+	(self areConditionsAfter: index) ifTrue: [
+			^ self
+				  filterFrom: index
+				  in: aScope
+				  frame: aFrame
+				  on: aStream ].
 	(clauses at: index)
 		scopesIn: aScope
 		of: self
@@ -86,6 +100,29 @@ JsonnetArrayComprehensionNode >> evaluateIn: aScope frame: aFrame [
 				  on: stream ]
 ]
 
+{ #category : 'evaluating' }
+JsonnetArrayComprehensionNode >> filterFrom: index in: aScope frame: aFrame on: aStream [
+	"Do the same for the last for. A turn that comes after an added element has a frame of its own, as in the reference implementation."
+
+	| frame turnFrame |
+	frame := aFrame.
+	(clauses at: index)
+		scopesIn: aScope
+		of: self
+		frame: aFrame
+		do: [ :scope |
+				| size |
+				size := aStream position.
+				self
+					collectFrom: index + 1
+					in: scope
+					frame: frame
+					on: aStream.
+				frame := aStream position = size
+					         ifTrue: [ aFrame ]
+					         ifFalse: [ turnFrame ifNil: [ turnFrame := self turnFrameOn: aFrame from: aScope ] ] ]
+]
+
 { #category : 'accessing' }
 JsonnetArrayComprehensionNode >> freeNames [
 
@@ -111,6 +148,17 @@ JsonnetArrayComprehensionNode >> resolveIn: aStaticScope [
 			clause replaceNodes: [ :each | each resolveIn: scope ].
 			scope := clause scopeAfter: scope ].
 	body := body resolveIn: scope
+]
+
+{ #category : 'evaluating' }
+JsonnetArrayComprehensionNode >> turnFrameOn: aFrame from: aScope [
+	"The reference implementation finds the name of the function only when the comprehension has a single for."
+
+	| name |
+	name := self variableNames size = 1
+		        ifTrue: [ '$aux_0' ]
+		        ifFalse: [ 'anonymous' ].
+	^ aFrame callAt: body location context: (JsonnetComprehensionTurn named: name in: aFrame) from: aScope
 ]
 
 { #category : 'accessing' }

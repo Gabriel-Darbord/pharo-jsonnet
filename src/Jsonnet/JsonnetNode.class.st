@@ -7,7 +7,9 @@ I am the superclass of the nodes of a program. A node goes through three steps:
 
 After that a node does not change. Any number of evaluations share it.
 
-	(JsonnetParser parse: 'local a = 1; a' file: 'a.jsonnet') desugaredInObject: false
+```smalltalk
+(JsonnetParser parse: 'local a = 1; a' file: 'a.jsonnet') desugaredInObject: false
+```
 "
 Class {
 	#name : 'JsonnetNode',

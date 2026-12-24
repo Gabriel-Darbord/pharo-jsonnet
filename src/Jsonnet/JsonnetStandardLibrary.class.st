@@ -1,7 +1,9 @@
 "
 I make the object `std`. Most of its fields are defined in Jsonnet, by the library of the reference implementation, and the others by JsonnetNativeCall.
 
-	JsonnetStandardLibrary nativeNames
+```smalltalk
+JsonnetStandardLibrary nativeNames
+```
 "
 Class {
 	#name : 'JsonnetStandardLibrary',

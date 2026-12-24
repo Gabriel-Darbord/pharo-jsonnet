@@ -1,7 +1,9 @@
 "
 I am a token of a Jsonnet source. My kind is a symbol: the punctuation or the keyword itself, or one of IDENTIFIER, NUMBER, OPERATOR, STRING_DOUBLE, STRING_SINGLE, STRING_BLOCK, VERBATIM_STRING_DOUBLE, VERBATIM_STRING_SINGLE and #'end of file'. My text is what the source says, before escapes are read.
 
-	(JsonnetLexer tokensOf: 'a + 1' file: 'a.jsonnet') first kind >>> #IDENTIFIER
+```smalltalk
+(JsonnetLexer tokensOf: 'a + 1' file: 'a.jsonnet') first kind ""#IDENTIFIER""
+```
 "
 Class {
 	#name : 'JsonnetToken',

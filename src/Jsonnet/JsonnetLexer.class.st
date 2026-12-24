@@ -1,7 +1,9 @@
 "
 I cut a source into tokens. I read the UTF-8 bytes of the source, so that columns and errors are those of the reference implementation, and decode the text of the strings.
 
-	JsonnetLexer tokensOf: '{ a: 1 }' file: 'a.jsonnet'
+```smalltalk
+JsonnetLexer tokensOf: '{ a: 1 }' file: 'a.jsonnet' ""an Array(""""{"""" (IDENTIFIER, """"a"""") """":"""" (NUMBER, """"1"""") """"}"""" end of file)""
+```
 
 Comments and white space are dropped. I signal a JsonnetStaticError at the first character that starts no token.
 "
@@ -14,7 +16,9 @@ Class {
 		'position',
 		'lineNumber',
 		'lineStart',
-		'startLocation'
+		'startLocation',
+		'runEnd',
+		'operatorEnd'
 	],
 	#category : 'Jsonnet-Reading',
 	#package : 'Jsonnet',
@@ -226,8 +230,8 @@ JsonnetLexer >> operatorToken [
 
 	| start |
 	start := position.
-	[ self isInOperator ] whileTrue: [ position := position + 1 ].
-	[ position > (start + 1) and: [ '+-~!$' includes: (source at: position - 1) ] ] whileTrue: [ position := position - 1 ].
+	start < runEnd ifFalse: [ self readOperators ].
+	position := start + 1 max: operatorEnd.
 	^ (position = (start + 1) and: [ (source at: start) = $$ ])
 		  ifTrue: [ self token: #'$' ]
 		  ifFalse: [ self token: #OPERATOR text: (source copyFrom: start to: position - 1) ]
@@ -309,13 +313,25 @@ JsonnetLexer >> readNumber [
 			  ((self peekIs: $e) or: [ self peekIs: $E ]) ifTrue: [ self readExponentOn: stream ] ]
 ]
 
+{ #category : 'private' }
+JsonnetLexer >> readOperators [
+	"Find where the symbols end, and where the last operator of several symbols ends. The next tokens of the same symbols use both again, so a long line of them is read once."
+
+	operatorEnd := position.
+	[ self isInOperator ] whileTrue: [
+			position := position + 1.
+			('+-~!$' includes: (source at: position - 1)) ifFalse: [ operatorEnd := position ] ].
+	runEnd := position
+]
+
 { #category : 'initialization' }
 JsonnetLexer >> setSource: bytes file: aFileName [
 	"A null character ends my copy of the source, so that a look ahead stops there."
 
 	source := bytes asString , Character null asString.
 	fileName := aFileName.
-	position := lineStart := lineNumber := 1
+	position := lineStart := lineNumber := 1.
+	runEnd := operatorEnd := 0
 ]
 
 { #category : 'private' }
