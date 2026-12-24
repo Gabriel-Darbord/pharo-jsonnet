@@ -1,0 +1,20 @@
+{
+   "database": {
+      "host": "db.shop.example",
+      "pool": 10
+   },
+   "labels": {
+      "app": "shop",
+      "stage": "production",
+      "team": "sales"
+   },
+   "monitor": {
+      "app": "shop",
+      "stage": "production",
+      "url": "http://shop.example:8080/health"
+   },
+   "name": "shop",
+   "port": 8080,
+   "replicas": 4,
+   "url": "http://shop.example:8080/"
+}

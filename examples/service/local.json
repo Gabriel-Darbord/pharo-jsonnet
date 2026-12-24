@@ -1,0 +1,14 @@
+{
+   "database": {
+      "host": "localhost",
+      "pool": 2
+   },
+   "labels": {
+      "app": "shop",
+      "team": "sales"
+   },
+   "name": "shop",
+   "port": 9090,
+   "replicas": 1,
+   "url": "http://localhost:9090/"
+}
