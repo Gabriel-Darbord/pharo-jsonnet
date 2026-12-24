@@ -26,6 +26,14 @@ JsonnetDocumentationTest >> blocksOf: aLanguage in: aString [
 ]
 
 { #category : 'private' }
+JsonnetDocumentationTest >> cellWith: aString [
+	"A line that ends a cell is not possible, and a bar would end it."
+
+	aString ifEmpty: [ ^ '' ].
+	^ '`` {1} ``' format: { ((aString copyReplaceAll: '|' with: '\|') copyReplaceAll: String lf with: ' ') }
+]
+
+{ #category : 'private' }
 JsonnetDocumentationTest >> commentIn: aStream [
 	"Answer the rest of a comment. A quote in it is written twice."
 
@@ -103,6 +111,32 @@ JsonnetDocumentationTest >> isTextOfAnError: aString [
 ]
 
 { #category : 'private' }
+JsonnetDocumentationTest >> libraryExampleOf: aName [
+	"Prefer an example that begins with the call."
+
+	| examples call |
+	examples := JsonnetStandardLibraryTest new examples.
+	call := 'std.{1}(' format: { aName }.
+	^ examples
+		  detect: [ :each | each first beginsWith: call ]
+		  ifNone: [
+		  examples detect: [ :each | (each first allRegexMatches: 'std\.\w+') includes: 'std.' , aName ] ifNone: [ #( '' '' ) ] ]
+]
+
+{ #category : 'private' }
+JsonnetDocumentationTest >> libraryRowsFor: names [
+	"Answer the rows of a table of the page about the standard library: a member, an example and its value."
+
+	^ String lf join: (names collect: [ :name |
+				   | example |
+				   example := self libraryExampleOf: name.
+				   '| `{1}` | {2} | {3} |' format: {
+						   (self signatureOf: name).
+						   (self cellWith: example first).
+						   (self cellWith: example last) } ])
+]
+
+{ #category : 'private' }
 JsonnetDocumentationTest >> pages [
 
 	| directory |
@@ -126,6 +160,16 @@ JsonnetDocumentationTest >> resultOfProgram: aString [
 		  do: [ :error | 'error: ' , error messageText ]
 ]
 
+{ #category : 'private' }
+JsonnetDocumentationTest >> signatureOf: aName [
+	"The number pi is the only member that is no function."
+
+	aName = 'pi' ifTrue: [ ^ aName ].
+	^ '{1}({2})' format: {
+			  aName.
+			  (', ' join: (JsonnetStandardLibrary fields at: aName) body parameterNames) }
+]
+
 { #category : 'tests' }
 JsonnetDocumentationTest >> testExamplesOfClasses [
 
@@ -141,6 +185,19 @@ JsonnetDocumentationTest >> testExamplesOfPages [
 	self assert: pages size > 5.
 	self assertEmpty: (pages flatCollect: [ :page |
 			 self failuresIn: ('.' , String lf join: (self blocksOf: 'smalltalk' in: page contents)) of: page basename ])
+]
+
+{ #category : 'tests' }
+JsonnetDocumentationTest >> testLibraryPage [
+	"The page has a row for every member of `std`, in the table of the place where it is written."
+
+	| tables |
+	tables := ((JsonnetRepository fileNamed: 'docs/standard-library.md') contents withUnixLineEndings splitOn:
+		           '| --- | --- | --- |' , String lf) allButFirst collect: [ :each |
+		          (each splitOn: String lf , String lf) first trimRight ].
+	self assert: tables size equals: 2.
+	self assert: tables first equals: (self libraryRowsFor: JsonnetStandardLibrary nativeNames).
+	self assert: tables last equals: (self libraryRowsFor: JsonnetStandardLibrary definedNames)
 ]
 
 { #category : 'tests' }

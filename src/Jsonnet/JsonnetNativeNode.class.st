@@ -29,3 +29,9 @@ JsonnetNativeNode >> function: aFunction [
 
 	function := aFunction
 ]
+
+{ #category : 'accessing' }
+JsonnetNativeNode >> parameterNames [
+
+	^ function parameterNames
+]

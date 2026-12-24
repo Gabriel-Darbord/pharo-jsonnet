@@ -64,7 +64,7 @@ JsonnetMeasurement >> resultOf: aFileReference [
 
 { #category : 'running' }
 JsonnetMeasurement >> rowFor: aFileReference [
-	"The program itself is one of the files that a run reads. go-jsonnet reads it without its importer, so I do not count it."
+	"The program itself is one of the files that a run reads, here and in go-jsonnet."
 
 	| result bytes milliseconds |
 	result := self resultOf: aFileReference.
@@ -73,7 +73,7 @@ JsonnetMeasurement >> rowFor: aFileReference [
 	^ '| {1} | {2} ms | {3} | {4} MB | {5} |' format: {
 			  aFileReference basename.
 			  milliseconds.
-			  (result importCount - 1).
+			  result importCount.
 			  (bytes / 1000000 printShowingDecimalPlaces: 1).
 			  result steps }
 ]
