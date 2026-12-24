@@ -108,22 +108,27 @@ JsonnetDirectoryResolver >> realReferenceOf: segments from: aDirectory [
 	current := aDirectory.
 	links := 0.
 	[ remaining isEmpty ] whileFalse: [
-			| segment next |
-			segment := remaining removeFirst.
-			next := segment = '..'
-				        ifTrue: [ current parent ]
-				        ifFalse: [ FileReference fileSystem: current fileSystem path: current path / segment ].
+			| next |
+			next := self referenceAt: remaining removeFirst in: current.
 			next isSymlink
-				ifFalse: [
-						next exists ifFalse: [ FileDoesNotExistException signalWith: next ].
-						current := next ]
+				ifFalse: [ current := next ]
 				ifTrue: [
 						| target |
 						(links := links + 1) > 40 ifTrue: [ self fail: 'there are too many symbolic links' ].
-						target := next targetPath.
-						target isAbsolute ifTrue: [ current := aDirectory fileSystem root ].
-						remaining addAllFirst: target segments ] ].
+						target := self targetOf: next.
+						(target beginsWith: '/') ifTrue: [ current := current fileSystem root ].
+						remaining addAllFirst: ((target splitOn: $/) reject: [ :each | each isEmpty or: [ each = '.' ] ]) ] ].
 	^ current
+]
+
+{ #category : 'private' }
+JsonnetDirectoryResolver >> referenceAt: aSegment in: aDirectory [
+
+	| reference |
+	aSegment = '..' ifTrue: [ ^ aDirectory parent ].
+	reference := FileReference fileSystem: aDirectory fileSystem path: aDirectory path / aSegment.
+	(reference isSymlink or: [ reference exists ]) ifFalse: [ FileDoesNotExistException signalWith: reference ].
+	^ reference
 ]
 
 { #category : 'private' }
@@ -153,4 +158,11 @@ JsonnetDirectoryResolver >> segmentsOf: aPath [
 JsonnetDirectoryResolver >> setDirectory: aFileReference [
 
 	directories at: '' put: (self realReferenceOf: aFileReference asFileReference asAbsolute)
+]
+
+{ #category : 'private' }
+JsonnetDirectoryResolver >> targetOf: aLink [
+	"Answer the path in a symbolic link as it is written. FileReference>>targetPath makes it relative to the working directory, which is wrong."
+
+	^ aLink symlinkEntry statAttributes first
 ]

@@ -8,3 +8,13 @@ Class {
 	#package : 'Jsonnet',
 	#tag : 'Importing'
 }
+
+{ #category : 'accessing' }
+JsonnetImportError >> report [
+
+	^ String streamContents: [ :stream |
+			  stream
+				  nextPutAll: 'IMPORT ERROR: ';
+				  nextPutAll: self messageText;
+				  lf ]
+]
