@@ -83,7 +83,7 @@ JsonnetMachine >> countStepAt: aLocation in: aFrame [
 JsonnetMachine >> enterAt: aLocation in: aFrame [
 	"Signal a JsonnetLimitExceeded when aFrame cannot start another evaluation."
 
-	aFrame depth >= limits stack ifTrue: [ self exceed: 'max stack frames exceeded.' at: aLocation in: aFrame ].
+	aFrame depth >= limits frames ifTrue: [ self exceed: 'max stack frames exceeded.' at: aLocation in: aFrame ].
 	self countStepAt: aLocation in: aFrame
 ]
 
@@ -191,14 +191,16 @@ JsonnetMachine >> rootFrame [
 
 { #category : 'running' }
 JsonnetMachine >> run: aProgram with: arguments [
-	"Answer the value of aProgram, or of a call of it with arguments when it is a function. The unnamed thunk below stands for the program: a trace shows nothing for it, as in the reference implementation."
+	"Answer the value of aProgram, or of a call of it with arguments when it is a function. The reference implementation evaluates the program inside the arguments of two functions of the library, which ask whether it is a function. The unnamed thunks below stand for them: a trace shows nothing for the program, and the stack limit counts the same frames."
 
-	| thunk scope frame value |
+	| unset argument thunk scope frame value |
+	unset := JsonnetLocation unset.
+	argument := JsonnetThunk named: nil value: nil.
 	thunk := JsonnetThunk named: 'top_level' body: aProgram root scope: JsonnetScope root.
 	scope := JsonnetScope parent: nil names: #( 'top_level' ).
 	scope at: 1 put: thunk.
-	frame := self rootFrame callAt: JsonnetLocation unset context: (JsonnetThunk named: nil value: nil) from: nil.
-	value := thunk valueAt: JsonnetLocation unset in: scope frame: frame.
+	frame := (self rootFrame callAt: unset context: argument from: nil) callAt: unset context: argument from: nil.
+	value := thunk valueAt: unset in: scope frame: frame.
 	^ value jsonnetType == #function
 		  ifTrue: [ value call: (self callWith: arguments) in: scope frame: self rootFrame ]
 		  ifFalse: [ value ]

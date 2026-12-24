@@ -121,6 +121,26 @@ JsonnetCommandTest >> testFile [
 ]
 
 { #category : 'tests' }
+JsonnetCommandTest >> testHalfOfASurrogatePair [
+	"It is no character, but the reference implementation writes its three bytes too."
+
+	self execute: #( '--exec' 'std.char(55296)' ).
+	self
+		assert: context stdio stdout contents equals: #[ 34 237 160 128 34 10 ];
+		assertEmpty: context stdio stderr contents;
+		assert: context exitStatus equals: 0.
+	self execute: #( '--string' '--exec' 'std.char(55296)' ).
+	self assert: context stdio stdout contents equals: #[ 237 160 128 10 ].
+	self execute: #( '--exec' 'error std.char(55296)' ).
+	self
+		assertEmpty: context stdio stdout contents;
+		assert: (context stdio stderr contents first: 19) equals: 'RUNTIME ERROR: ' asByteArray , #[ 237 160 128 10 ];
+		assert: context exitStatus equals: 1.
+	self execute: #( '--exec' 'std.trace(std.char(55296), 1)' ).
+	self assert: (context stdio stderr contents last: 4) equals: #[ 237 160 128 10 ]
+]
+
+{ #category : 'tests' }
 JsonnetCommandTest >> testHelp [
 	"The help names every option."
 
@@ -231,6 +251,17 @@ JsonnetCommandTest >> testStream [
 
 	self execute: #( '--yaml-stream' '--exec' '[1, { a: 2 }]' ).
 	self assertOutput: #( '---' '1' '---' '{' '   "a": 2' '}' '...' )
+]
+
+{ #category : 'tests' }
+JsonnetCommandTest >> testStreamOfAnotherValue [
+	"The trace has the name of the element."
+
+	self execute: #( '--yaml-stream' '--string' '--exec' '[1]' ).
+	self assertFailure: (String lf join: {
+				 'RUNTIME ERROR: expected string result, got: number'.
+				 (String tab , '<cmdline>:1:2' , String tab , 'thunk <array_element>').
+				 (String tab , 'During manifestation') })
 ]
 
 { #category : 'tests' }

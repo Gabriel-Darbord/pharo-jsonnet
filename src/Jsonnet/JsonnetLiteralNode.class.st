@@ -29,10 +29,11 @@ JsonnetLiteralNode >> isOverflow [
 
 { #category : 'evaluating' }
 JsonnetLiteralNode >> thunkNamed: aString in: aScope [
-	"A value needs no scope, so all my uses can share a thunk. Its name does not matter: no error comes from a literal."
+	"A value needs no scope, so my uses with the same name share a thunk. The name differs only when functions with other names for a parameter are called at one place."
 
 	self isOverflow ifTrue: [ ^ super thunkNamed: aString in: aScope ].
-	^ thunk ifNil: [ thunk := JsonnetThunk evaluated: self ]
+	(thunk isNotNil and: [ thunk name = aString ]) ifFalse: [ thunk := JsonnetThunk named: aString literal: self ].
+	^ thunk
 ]
 
 { #category : 'evaluating' }

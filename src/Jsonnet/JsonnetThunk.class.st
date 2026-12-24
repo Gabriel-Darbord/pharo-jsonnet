@@ -32,16 +32,16 @@ JsonnetThunk class >> elementName [
 ]
 
 { #category : 'instance creation' }
-JsonnetThunk class >> evaluated: aLiteralNode [
-	"Answer the thunk of a literal, which has its value from the start."
-
-	^ self basicNew setLiteral: aLiteralNode
-]
-
-{ #category : 'instance creation' }
 JsonnetThunk class >> named: aString body: aNode scope: aScope [
 
 	^ self basicNew setName: aString body: aNode scope: aScope
+]
+
+{ #category : 'instance creation' }
+JsonnetThunk class >> named: aString literal: aLiteralNode [
+	"Answer the thunk of a literal, which has its value from the start."
+
+	^ self basicNew setName: aString literal: aLiteralNode
 ]
 
 { #category : 'instance creation' }
@@ -83,18 +83,19 @@ JsonnetThunk >> outerScope [
 ]
 
 { #category : 'initialization' }
-JsonnetThunk >> setLiteral: aLiteralNode [
-
-	body := aLiteralNode.
-	value := aLiteralNode value
-]
-
-{ #category : 'initialization' }
 JsonnetThunk >> setName: aString body: aNode scope: aScope [
 
 	name := aString.
 	body := aNode.
 	scope := aScope
+]
+
+{ #category : 'initialization' }
+JsonnetThunk >> setName: aString literal: aLiteralNode [
+
+	name := aString.
+	body := aLiteralNode.
+	value := aLiteralNode value
 ]
 
 { #category : 'initialization' }

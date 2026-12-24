@@ -7,7 +7,7 @@
 
 With this library, a Pharo program evaluates Jsonnet and gets ordinary values back: dictionaries, arrays, strings and numbers. It implements the whole language of Jsonnet v0.22.0, with its standard library. It is written in Pharo only: it starts no other process and needs no other project.
 
-It passes the [official tests](docs/conformance.md), and gives the same stack traces as the reference implementation.
+It passes the [official tests](docs/conformance.md), and gives the same stack traces as the reference implementation, with [few exceptions](docs/conformance.md#differences-of-this-library).
 
 ## Example
 

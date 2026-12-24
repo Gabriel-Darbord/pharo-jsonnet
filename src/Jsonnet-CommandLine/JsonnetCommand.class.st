@@ -141,9 +141,9 @@ JsonnetCommand >> textOfFiles: files [
 
 { #category : 'private' }
 JsonnetCommand >> write: aString on: aBinaryStream [
-	"The ends of lines stay as they are."
+	"The ends of lines stay as they are. So does half of a surrogate pair, which is no character, as in the reference implementation."
 
 	aBinaryStream
-		nextPutAll: aString utf8Encoded;
+		nextPutAll: (JsonnetText encode: aString);
 		flush
 ]

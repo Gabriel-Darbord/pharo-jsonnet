@@ -93,6 +93,27 @@ JsonnetLimitsTest >> testLongSource [
 ]
 
 { #category : 'tests' }
+JsonnetLimitsTest >> testManyNames [
+	"The time to check the names of an object or of a local grows with their number, and not with the square of it: this took minutes."
+
+	| fields locals names |
+	fields := ', ' join: ((1 to: 40000) collect: [ :index | 'f{1}: 1' format: { index } ]).
+	locals := ', ' join: ((1 to: 40000) collect: [ :index | 'x{1} = 1' format: { index } ]).
+	names := ', ' join: ((1 to: 40000) collect: [ :index | 'x{1}' format: { index } ]).
+	self
+		should: [
+				self assert: ('\{ {1} }.f40000' format: { fields }) evaluatesTo: 1.
+				self assert: ('\{ {1}, f1: 2 }' format: { fields }) failsWith: 'duplicate field: f1'.
+				self
+					assert: ('local {1}; std.length([{2}])' format: {
+								 locals.
+								 names })
+					evaluatesTo: 40000.
+				self assert: ('local {1}, x1 = 2; 1' format: { locals }) failsWith: 'duplicate local var: x1' ]
+		notTakeMoreThan: 20 seconds
+]
+
+{ #category : 'tests' }
 JsonnetLimitsTest >> testNestedOverlays [
 	"Each of the 100 overlays reads its field through super. A new overlay adds the same number of steps each time."
 
@@ -165,6 +186,24 @@ JsonnetLimitsTest >> testStack [
 	self assert: 'local f(x) = 1 + f(x); f(1)' failsWith: 'max stack frames exceeded.'.
 	self assert: '{ a: self.b, b: self.a }.a' failsWith: 'max stack frames exceeded.'.
 	self assert: 'local a = [a]; a' failsWith: 'max stack frames exceeded.'
+]
+
+{ #category : 'tests' }
+JsonnetLimitsTest >> testStackAsInTheReference [
+	"The programs that fit into a stack are those that fit into the stack of the reference implementation, and a trace of a full stack is as long."
+
+	| program trace |
+	program := 'local f(n) = if n <= 0 then 0 else 1 + f(n - 1); f({1})'.
+	self assert: (program format: { 497 }) evaluatesTo: 497.
+	self assert: (program format: { 498 }) failsWith: 'max stack frames exceeded.'.
+	self limit: [ :limits | limits stack: 5 ].
+	self assert: (program format: { 2 }) evaluatesTo: 2.
+	trace := (self errorOf: (program format: { 3 })) trace.
+	self assert: trace size equals: 5.
+	self limit: [ :limits | limits stack: 1 ].
+	#( '1 + 1' 'function(x=1 + 1) local y = x; y' ) do: [ :each | self assert: each evaluatesTo: 2 ].
+	self assert: '[[[1 + 1]]]' evaluatesTo: #( #( #( 2 ) ) ).
+	#( 'local x = 1 + 1; x' '({ a: 1 }).a' '[[[[1 + 1]]]]' ) do: [ :each | self assert: each failsWith: 'max stack frames exceeded.' ]
 ]
 
 { #category : 'tests' }

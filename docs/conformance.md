@@ -112,7 +112,9 @@ go-jsonnet also has the hashes `std.sha1`, `std.sha256`, `std.sha512` and `std.s
 
 ## Differences of this library
 
-**Values are kept.** A field and the assertions of an object are evaluated once in a run, as in go-jsonnet. The C++ implementation evaluates them each time. The value is the same, but `std.trace` in a field writes one line here and can write several there. When a recursion through fields fills the stack, the message is the same, but the trace can show another place where the stack ended.
+**Values are kept.** A field and the assertions of an object are evaluated once in a run, as in go-jsonnet. The C++ implementation evaluates them each time. The value is the same, but `std.trace` in a field writes one line here and can write several there.
+
+**A full stack.** The limit counts the same calls and values as in the C++ implementation, so `local f(n) = if n <= 0 then 0 else 1 + f(n - 1); f(497)` works with the default limit of 500 in both, and `f(498)` fails. But a value that is known already needs no place on the stack here: a literal, `std`, and a field that was evaluated before. A program that uses such a value at the end of the stack can work here and fail there. When both fail, the message is the same, and the trace can show another place where the stack ended.
 
 **Limits.** This library has [limits](limits.md) that the others do not have. An external variable whose code needs itself stops here with `max stack frames exceeded.` The C++ implementation never ends.
 
@@ -122,6 +124,7 @@ go-jsonnet also has the hashes `std.sha1`, `std.sha256`, `std.sha512` and `std.s
 - `std.parseJson` and `std.parseYaml` refuse data that is nested more than 1,000 times.
 - The import of a directory is an import error, with or without a slash at the end.
 - An unknown variable `$` has a location.
+- `std.parseYaml` accepts half of a surrogate pair, such as `std.char(55296)`. The C++ implementation stops with an internal error.
 
 **YAML.** `std.parseYaml` reads what configuration files use: mappings, sequences, all kinds of strings, comments and several documents. Anchors, aliases, tags and keys with `? ` are refused with an error. The C++ implementation leaves them out or reads them wrongly. In some errors the column differs by one.
 

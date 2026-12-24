@@ -42,6 +42,13 @@ JsonnetLimits >> elements: aNumber [
 ]
 
 { #category : 'accessing' }
+JsonnetLimits >> frames [
+	"Answer how many frames the stack can have. The reference implementation puts the program into code of its own, and allows two frames more for it."
+
+	^ stack + 2
+]
+
+{ #category : 'accessing' }
 JsonnetLimits >> importedBytes [
 
 	^ importedBytes
