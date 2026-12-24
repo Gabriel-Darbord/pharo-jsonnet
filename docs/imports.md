@@ -59,7 +59,12 @@ This is useful for tests, and for programs that come from a database. A subclass
 
 A file has a **name** and an **identity**. The name is the path that stack traces show. The identity says which file it is: the real path on disk, without links.
 
-In one run, a file with one identity is read once and evaluated once, whatever names it has. Two imports of it give the same object, with the fields that were evaluated already. The next run reads all its files again, so a change of a file or of an input is always seen.
+In one run, a file with one identity is read once, whatever names it has. It is evaluated once for each name, because `std.thisFile` and the stack traces show the name:
+
+- Two imports that find the same name give the same object, with the fields that were evaluated already.
+- `lib.libsonnet`, `./lib.libsonnet` and a link to this file are three names. An import of each of them gives an object of its own, and a `std.trace` in the file writes three lines.
+
+The next run reads all its files again, so a change of a file or of an input is always seen.
 
 A file can import itself, or two files each other, as long as no value needs itself:
 
