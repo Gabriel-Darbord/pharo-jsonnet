@@ -48,6 +48,26 @@ JsonnetTestCase >> assert: aProgram printsAs: aString [
 ]
 
 { #category : 'asserting' }
+JsonnetTestCase >> assertErrors: rows [
+	"Each row has a program and the message of its error, with \n for the end of a line."
+
+	rows do: [ :each |
+		| message |
+		message := (self errorOf: each first) messageText.
+		self assert: each first -> (message copyReplaceAll: String lf with: '\n') equals: each first -> each last ]
+]
+
+{ #category : 'asserting' }
+JsonnetTestCase >> assertExamples: rows [
+	"Each row has a program and its value as text. The text has \n for the end of a line."
+
+	rows do: [ :each |
+		| text |
+		text := (interpreter run: 'std.toString(' , each first , ')') string.
+		self assert: each first -> (text copyReplaceAll: String lf with: '\n') equals: each first -> each last ]
+]
+
+{ #category : 'asserting' }
 JsonnetTestCase >> errorOf: aProgram [
 	"Answer the error of a program. Its file is called `p`."
 
