@@ -14,3 +14,9 @@ JsonnetBitwiseXorNode class >> operator [
 
 	^ '^'
 ]
+
+{ #category : 'evaluating' }
+JsonnetBitwiseXorNode >> valueOfInteger: leftInteger with: rightInteger frame: aFrame [
+
+	^ leftInteger bitXor: rightInteger
+]

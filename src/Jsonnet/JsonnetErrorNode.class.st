@@ -12,6 +12,14 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'evaluating' }
+JsonnetErrorNode >> evaluateIn: aScope frame: aFrame [
+
+	| message |
+	message := expression evaluateIn: aScope frame: aFrame.
+	aFrame fail: (aFrame stringOf: message at: location) at: location
+]
+
 { #category : 'accessing' }
 JsonnetErrorNode >> expression [
 

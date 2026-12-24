@@ -3,34 +3,38 @@ I am the value of another program: import ""a.libsonnet"". My path is a literal,
 "
 Class {
 	#name : 'JsonnetImportNode',
-	#superclass : 'JsonnetNode',
+	#superclass : 'JsonnetEnteringNode',
 	#instVars : [
-		'path',
-		'isTail'
+		'path'
 	],
 	#category : 'Jsonnet-Nodes',
 	#package : 'Jsonnet',
 	#tag : 'Nodes'
 }
 
-{ #category : 'resolving' }
-JsonnetImportNode >> beTail [
+{ #category : 'evaluating' }
+JsonnetImportNode >> evaluateIn: aScope frame: aFrame [
 
-	isTail := true
+	| thunk |
+	thunk := self importWith: [ :importer :file | importer thunkOf: file ] frame: aFrame.
+	thunk isEvaluated ifTrue: [ ^ thunk value ].
+	^ thunk valueOn: (self frameFor: thunk in: aScope on: aFrame)
 ]
 
-{ #category : 'initialization' }
-JsonnetImportNode >> initialize [
+{ #category : 'evaluating' }
+JsonnetImportNode >> importWith: aBlock frame: aFrame [
+	"Answer what aBlock answers for the importer and my file. An error of the resolver is one of the program."
 
-	super initialize.
-	isTail := false
-]
-
-{ #category : 'testing' }
-JsonnetImportNode >> isTail [
-	"Answer whether my answer is that of the function around me."
-
-	^ isTail
+	| importer |
+	importer := aFrame machine importer.
+	^ [ aBlock value: importer value: (importer fileFor: path value from: location fileName) ]
+		  on: JsonnetImportError
+		  do: [ :error |
+				  aFrame
+					  fail: ('couldn''t open import "{1}": {2}' format: {
+								   (JsonnetJSONWriter escape: path value).
+								   error messageText })
+					  at: location ]
 ]
 
 { #category : 'accessing' }

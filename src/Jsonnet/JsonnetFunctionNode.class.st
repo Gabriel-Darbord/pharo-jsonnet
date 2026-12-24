@@ -6,7 +6,8 @@ Class {
 	#superclass : 'JsonnetNode',
 	#instVars : [
 		'parameters',
-		'body'
+		'body',
+		'parameterNames'
 	],
 	#category : 'Jsonnet-Nodes',
 	#package : 'Jsonnet',
@@ -35,6 +36,15 @@ JsonnetFunctionNode >> checkParameters [
 			names add: each name ]
 ]
 
+{ #category : 'evaluating' }
+JsonnetFunctionNode >> evaluateIn: aScope frame: aFrame [
+
+	^ JsonnetClosure new
+		  node: self;
+		  scope: aScope;
+		  yourself
+]
+
 { #category : 'accessing' }
 JsonnetFunctionNode >> freeNames [
 
@@ -46,7 +56,7 @@ JsonnetFunctionNode >> freeNames [
 { #category : 'accessing' }
 JsonnetFunctionNode >> parameterNames [
 
-	^ parameters collect: [ :each | each name ]
+	^ parameterNames
 ]
 
 { #category : 'accessing' }
@@ -56,9 +66,10 @@ JsonnetFunctionNode >> parameters [
 ]
 
 { #category : 'accessing' }
-JsonnetFunctionNode >> parameters: aCollection [
+JsonnetFunctionNode >> parameters: anArray [
 
-	parameters := aCollection
+	parameters := anArray.
+	parameterNames := anArray collect: [ :each | each name ]
 ]
 
 { #category : 'enumerating' }

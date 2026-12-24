@@ -8,3 +8,12 @@ Class {
 	#package : 'Jsonnet',
 	#tag : 'Nodes'
 }
+
+{ #category : 'evaluating' }
+JsonnetImportBinaryNode >> evaluateIn: aScope frame: aFrame [
+
+	| bytes |
+	bytes := self importWith: [ :importer :file | importer bytesOf: file ] frame: aFrame.
+	aFrame machine countElements: bytes size at: location in: aFrame.
+	^ bytes collect: [ :each | JsonnetThunk element: each asFloat ] as: Array
+]

@@ -14,3 +14,9 @@ JsonnetPlusNode class >> operator [
 
 	^ '+'
 ]
+
+{ #category : 'evaluating' }
+JsonnetPlusNode >> valueOfNumber: aFloat frame: aFrame [
+
+	^ aFloat
+]

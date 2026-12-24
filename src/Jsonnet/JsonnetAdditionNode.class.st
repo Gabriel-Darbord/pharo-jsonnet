@@ -14,3 +14,34 @@ JsonnetAdditionNode class >> operator [
 
 	^ '+'
 ]
+
+{ #category : 'evaluating' }
+JsonnetAdditionNode >> valueOf: leftValue with: rightValue in: aScope frame: aFrame [
+	"With a string on one side, the other side becomes a string too."
+
+	| leftString rightString |
+	(leftValue isFloat and: [ rightValue isFloat ]) ifTrue: [ ^ aFrame number: leftValue + rightValue at: location ].
+	(leftValue jsonnetType == #string or: [ rightValue jsonnetType == #string ]) ifFalse: [
+			^ super
+				  valueOf: leftValue
+				  with: rightValue
+				  in: aScope
+				  frame: aFrame ].
+	leftString := aFrame stringOf: leftValue at: left location.
+	rightString := aFrame stringOf: rightValue at: right location.
+	aFrame machine countCharacters: leftString size + rightString size at: location in: aFrame.
+	^ leftString , rightString
+]
+
+{ #category : 'evaluating' }
+JsonnetAdditionNode >> valueOfArray: leftValue with: rightValue in: aScope frame: aFrame [
+
+	aFrame machine countElements: leftValue size + rightValue size at: location in: aFrame.
+	^ leftValue , rightValue
+]
+
+{ #category : 'evaluating' }
+JsonnetAdditionNode >> valueOfObject: leftValue with: rightValue frame: aFrame [
+
+	^ leftValue extendedWith: rightValue
+]

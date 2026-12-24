@@ -29,9 +29,9 @@ JsonnetProgram class >> fromBytes: aByteArray named: aFileName [
 
 { #category : 'instance creation' }
 JsonnetProgram class >> fromSource: aString named: aFileName [
-	"Answer the program written in aString, or signal a JsonnetStaticError."
+	"Answer the program written in aString, or signal a JsonnetStaticError. A string in Pharo can have any line ends, and Jsonnet knows only one: a string from a method would else be a single line."
 
-	^ self fromBytes: (JsonnetText encode: aString) named: aFileName
+	^ self fromBytes: (JsonnetText encode: aString withUnixLineEndings) named: aFileName
 ]
 
 { #category : 'accessing' }

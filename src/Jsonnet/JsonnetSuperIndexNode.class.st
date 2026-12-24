@@ -3,20 +3,30 @@ I get a field from the layers under the one I am written in: super.a or super[""
 "
 Class {
 	#name : 'JsonnetSuperIndexNode',
-	#superclass : 'JsonnetNode',
+	#superclass : 'JsonnetEnteringNode',
 	#instVars : [
-		'index',
-		'isTail'
+		'index'
 	],
 	#category : 'Jsonnet-Nodes',
 	#package : 'Jsonnet',
 	#tag : 'Nodes'
 }
 
-{ #category : 'resolving' }
-JsonnetSuperIndexNode >> beTail [
+{ #category : 'evaluating' }
+JsonnetSuperIndexNode >> evaluateIn: aScope frame: aFrame [
 
-	isTail := true
+	| name object |
+	name := index evaluateIn: aScope frame: aFrame.
+	object := aScope object.
+	aScope layer < object layers size ifFalse: [ aFrame fail: 'attempt to use super when there is no super class.' at: location ].
+	name jsonnetType == #string ifFalse: [
+		aFrame fail: ('super index must be string, got {1}.' format: { name jsonnetType }) at: location ].
+	^ object
+		  fieldNamed: name
+		  from: aScope layer + 1
+		  for: self
+		  in: aScope
+		  frame: aFrame
 ]
 
 { #category : 'accessing' }
@@ -29,20 +39,6 @@ JsonnetSuperIndexNode >> index [
 JsonnetSuperIndexNode >> index: aNode [
 
 	index := aNode
-]
-
-{ #category : 'initialization' }
-JsonnetSuperIndexNode >> initialize [
-
-	super initialize.
-	isTail := false
-]
-
-{ #category : 'testing' }
-JsonnetSuperIndexNode >> isTail [
-	"Answer whether my answer is that of the function around me."
-
-	^ isTail
 ]
 
 { #category : 'enumerating' }

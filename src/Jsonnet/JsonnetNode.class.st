@@ -42,6 +42,13 @@ JsonnetNode >> desugaredInObject: aBoolean [
 	self replaceNodes: [ :each | each desugaredInObject: aBoolean ]
 ]
 
+{ #category : 'evaluating' }
+JsonnetNode >> evaluateIn: aScope frame: aFrame [
+	"Answer my value for the variables of aScope. aFrame is the entry of the stack that this belongs to."
+
+	^ self subclassResponsibility
+]
+
 { #category : 'private' }
 JsonnetNode >> fail: aString [
 
@@ -109,4 +116,11 @@ JsonnetNode >> resolveIn: aStaticScope [
 	"Look up my variables, and answer the node to evaluate, which is another one only for a variable that no scope binds."
 
 	self replaceNodes: [ :each | each resolveIn: aStaticScope ]
+]
+
+{ #category : 'evaluating' }
+JsonnetNode >> thunkNamed: aString in: aScope [
+	"Answer a thunk for my value. Nothing is evaluated yet."
+
+	^ JsonnetThunk named: aString body: self scope: aScope
 ]

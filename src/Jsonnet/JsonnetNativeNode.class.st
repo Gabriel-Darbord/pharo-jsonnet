@@ -5,21 +5,27 @@ Class {
 	#name : 'JsonnetNativeNode',
 	#superclass : 'JsonnetNode',
 	#instVars : [
-		'name'
+		'function'
 	],
 	#category : 'Jsonnet-Nodes',
 	#package : 'Jsonnet',
 	#tag : 'Nodes'
 }
 
-{ #category : 'accessing' }
-JsonnetNativeNode >> name [
+{ #category : 'evaluating' }
+JsonnetNativeNode >> evaluateIn: aScope frame: aFrame [
 
-	^ name
+	^ function
 ]
 
 { #category : 'accessing' }
-JsonnetNativeNode >> name: aString [
+JsonnetNativeNode >> function [
 
-	name := aString
+	^ function
+]
+
+{ #category : 'accessing' }
+JsonnetNativeNode >> function: aNode [
+
+	function := aNode
 ]

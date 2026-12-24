@@ -9,6 +9,12 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'evaluating' }
+JsonnetSelfNode >> evaluateIn: aScope frame: aFrame [
+
+	^ aScope object
+]
+
 { #category : 'resolving' }
 JsonnetSelfNode >> resolveIn: aStaticScope [
 

@@ -6,7 +6,8 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'name',
-		'expression'
+		'expression',
+		'names'
 	],
 	#category : 'Jsonnet-Nodes',
 	#package : 'Jsonnet',
@@ -14,10 +15,10 @@ Class {
 }
 
 { #category : 'accessing' }
-JsonnetForClause >> addFreeNamesTo: names [
-	"names are those that what follows me uses."
+JsonnetForClause >> addFreeNamesTo: aSet [
+	"aSet has the names that what follows me uses."
 
-	names
+	aSet
 		remove: name ifAbsent: [ ];
 		addAll: expression freeNames
 ]
@@ -49,7 +50,8 @@ JsonnetForClause >> name [
 { #category : 'accessing' }
 JsonnetForClause >> name: aString [
 
-	name := aString
+	name := aString.
+	names := { aString }
 ]
 
 { #category : 'enumerating' }
@@ -62,5 +64,16 @@ JsonnetForClause >> replaceNodes: aBlock [
 JsonnetForClause >> scopeAfter: aStaticScope [
 	"Answer the scope of what follows me in a comprehension."
 
-	^ aStaticScope scopeWith: { name }
+	^ aStaticScope scopeWith: names
+]
+
+{ #category : 'evaluating' }
+JsonnetForClause >> scopesIn: aScope of: aComprehension frame: aFrame do: aBlock [
+	"Evaluate aBlock with a scope for each element of my array. Only the array is evaluated, not its elements."
+
+	(aComprehension arrayOf: expression in: aScope frame: aFrame) do: [ :each |
+			| scope |
+			scope := JsonnetScope parent: aScope names: names.
+			scope at: 1 put: (JsonnetElementThunk named: name element: each in: aScope).
+			aBlock value: scope ]
 ]

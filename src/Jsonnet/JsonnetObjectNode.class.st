@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'fields',
 		'assertions',
-		'bindings'
+		'bindings',
+		'boundNames'
 	],
 	#category : 'Jsonnet-Nodes',
 	#package : 'Jsonnet',
@@ -33,15 +34,36 @@ JsonnetObjectNode >> bindings [
 ]
 
 { #category : 'accessing' }
-JsonnetObjectNode >> bindings: aCollection [
+JsonnetObjectNode >> bindings: anArray [
 
-	bindings := aCollection
+	bindings := anArray.
+	boundNames := anArray collect: [ :each | each name ]
 ]
 
 { #category : 'accessing' }
 JsonnetObjectNode >> boundNames [
 
-	^ bindings collect: [ :each | each name ]
+	^ boundNames
+]
+
+{ #category : 'evaluating' }
+JsonnetObjectNode >> evaluateIn: aScope frame: aFrame [
+	"Only the names of the fields are evaluated. A field whose name is null does not exist."
+
+	| table |
+	table := Dictionary new: fields size.
+	fields do: [ :each |
+			| name |
+			name := each name evaluateIn: aScope frame: aFrame.
+			name ifNotNil: [
+					name jsonnetType == #string ifFalse: [ aFrame fail: 'field name was not a string.' at: location ].
+					(table includesKey: name) ifTrue: [ aFrame fail: ('duplicate field name: "{1}"' format: { name }) at: location ].
+					table at: name put: each ] ].
+	^ JsonnetObject withLayer: (JsonnetObjectLayer new
+			   node: self;
+			   scope: aScope;
+			   fields: table;
+			   yourself)
 ]
 
 { #category : 'accessing' }

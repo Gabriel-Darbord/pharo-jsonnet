@@ -14,3 +14,15 @@ JsonnetGreaterNode class >> operator [
 
 	^ '>'
 ]
+
+{ #category : 'evaluating' }
+JsonnetGreaterNode >> arrayFunctionName [
+
+	^ '__array_greater'
+]
+
+{ #category : 'evaluating' }
+JsonnetGreaterNode >> compare: leftValue with: rightValue [
+
+	^ leftValue > rightValue
+]

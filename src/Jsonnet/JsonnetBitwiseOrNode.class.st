@@ -14,3 +14,9 @@ JsonnetBitwiseOrNode class >> operator [
 
 	^ '|'
 ]
+
+{ #category : 'evaluating' }
+JsonnetBitwiseOrNode >> valueOfInteger: leftInteger with: rightInteger frame: aFrame [
+
+	^ leftInteger bitOr: rightInteger
+]

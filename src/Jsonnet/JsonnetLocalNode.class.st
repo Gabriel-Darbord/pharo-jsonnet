@@ -6,7 +6,8 @@ Class {
 	#superclass : 'JsonnetNode',
 	#instVars : [
 		'bindings',
-		'body'
+		'body',
+		'boundNames'
 	],
 	#category : 'Jsonnet-Nodes',
 	#package : 'Jsonnet',
@@ -26,9 +27,10 @@ JsonnetLocalNode >> bindings [
 ]
 
 { #category : 'accessing' }
-JsonnetLocalNode >> bindings: aCollection [
+JsonnetLocalNode >> bindings: anArray [
 
-	bindings := aCollection
+	bindings := anArray.
+	boundNames := anArray collect: [ :each | each name ]
 ]
 
 { #category : 'accessing' }
@@ -46,7 +48,16 @@ JsonnetLocalNode >> body: aNode [
 { #category : 'accessing' }
 JsonnetLocalNode >> boundNames [
 
-	^ bindings collect: [ :each | each name ]
+	^ boundNames
+]
+
+{ #category : 'evaluating' }
+JsonnetLocalNode >> evaluateIn: aScope frame: aFrame [
+
+	| scope |
+	scope := JsonnetScope parent: aScope names: boundNames.
+	scope bind: bindings.
+	^ body evaluateIn: scope frame: aFrame
 ]
 
 { #category : 'accessing' }

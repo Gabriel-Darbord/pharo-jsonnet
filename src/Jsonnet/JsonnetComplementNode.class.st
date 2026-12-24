@@ -14,3 +14,9 @@ JsonnetComplementNode class >> operator [
 
 	^ '~'
 ]
+
+{ #category : 'evaluating' }
+JsonnetComplementNode >> valueOfNumber: aFloat frame: aFrame [
+
+	^ (-1 - (JsonnetNumber toLong: aFloat)) asFloat
+]

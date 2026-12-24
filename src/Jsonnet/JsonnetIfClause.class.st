@@ -47,3 +47,10 @@ JsonnetIfClause >> scopeAfter: aStaticScope [
 
 	^ aStaticScope
 ]
+
+{ #category : 'evaluating' }
+JsonnetIfClause >> scopesIn: aScope of: aComprehension frame: aFrame do: aBlock [
+	"Evaluate aBlock with aScope when my condition is true."
+
+	(aFrame booleanFrom: (expression evaluateIn: aScope frame: aFrame) at: aComprehension location) ifTrue: [ aBlock value: aScope ]
+]

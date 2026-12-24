@@ -9,6 +9,13 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'evaluating' }
+JsonnetStandardNode >> evaluateIn: aScope frame: aFrame [
+	"std.thisFile makes the library of a file differ from that of another one."
+
+	^ aFrame machine libraryFor: location fileName
+]
+
 { #category : 'accessing' }
 JsonnetStandardNode >> freeNames [
 

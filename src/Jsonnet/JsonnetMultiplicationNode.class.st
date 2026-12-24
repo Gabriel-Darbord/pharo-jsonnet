@@ -14,3 +14,9 @@ JsonnetMultiplicationNode class >> operator [
 
 	^ '*'
 ]
+
+{ #category : 'evaluating' }
+JsonnetMultiplicationNode >> valueOfNumber: leftValue with: rightValue frame: aFrame [
+
+	^ aFrame number: leftValue * rightValue at: location
+]

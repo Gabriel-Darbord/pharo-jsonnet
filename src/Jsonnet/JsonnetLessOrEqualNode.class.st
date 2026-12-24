@@ -14,3 +14,15 @@ JsonnetLessOrEqualNode class >> operator [
 
 	^ '<='
 ]
+
+{ #category : 'evaluating' }
+JsonnetLessOrEqualNode >> arrayFunctionName [
+
+	^ '__array_less_or_equal'
+]
+
+{ #category : 'evaluating' }
+JsonnetLessOrEqualNode >> compare: leftValue with: rightValue [
+
+	^ leftValue <= rightValue
+]

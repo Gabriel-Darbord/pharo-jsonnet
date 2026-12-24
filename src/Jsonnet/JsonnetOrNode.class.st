@@ -14,3 +14,22 @@ JsonnetOrNode class >> operator [
 
 	^ '||'
 ]
+
+{ #category : 'evaluating' }
+JsonnetOrNode >> evaluateIn: aScope frame: aFrame [
+
+	| leftValue |
+	leftValue := left evaluateIn: aScope frame: aFrame.
+	leftValue == true ifTrue: [ ^ true ].
+	^ self
+		  valueOf: leftValue
+		  with: (right evaluateIn: aScope frame: aFrame)
+		  in: aScope
+		  frame: aFrame
+]
+
+{ #category : 'evaluating' }
+JsonnetOrNode >> valueOfBoolean: leftValue with: rightValue frame: aFrame [
+
+	^ leftValue or: [ rightValue ]
+]

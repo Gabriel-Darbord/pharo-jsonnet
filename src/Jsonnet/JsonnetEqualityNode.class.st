@@ -16,3 +16,13 @@ JsonnetEqualityNode class >> operator [
 
 	^ '=='
 ]
+
+{ #category : 'desugaring' }
+JsonnetEqualityNode >> desugaredInObject: aBoolean [
+
+	super desugaredInObject: aBoolean.
+	^ (JsonnetEqualsNode at: location)
+		  left: left;
+		  right: right;
+		  yourself
+]

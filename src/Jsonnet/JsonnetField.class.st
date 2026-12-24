@@ -26,6 +26,13 @@ JsonnetField >> body: aNode [
 	body := aNode
 ]
 
+{ #category : 'evaluating' }
+JsonnetField >> evaluateIn: aScope named: aString frame: aFrame [
+	"Answer my value. aString is my name, as it was computed when the object was made."
+
+	^ body evaluateIn: aScope frame: aFrame
+]
+
 { #category : 'accessing' }
 JsonnetField >> name [
 
@@ -48,6 +55,13 @@ JsonnetField >> resolveBodyIn: aStaticScope [
 JsonnetField >> resolveNameIn: aStaticScope [
 
 	name := name resolveIn: aStaticScope
+]
+
+{ #category : 'accessing' }
+JsonnetField >> valueLocation [
+	"Answer where my value is written."
+
+	^ body location
 ]
 
 { #category : 'accessing' }

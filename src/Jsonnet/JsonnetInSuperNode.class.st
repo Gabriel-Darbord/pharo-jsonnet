@@ -24,6 +24,16 @@ JsonnetInSuperNode >> element: aNode [
 	element := aNode
 ]
 
+{ #category : 'evaluating' }
+JsonnetInSuperNode >> evaluateIn: aScope frame: aFrame [
+
+	| name |
+	name := element evaluateIn: aScope frame: aFrame.
+	name jsonnetType == #string ifFalse: [
+		aFrame fail: ('left hand side of e in super must be string, got {1}.' format: { name jsonnetType }) at: location ].
+	^ (aScope object indexOfLayerWith: name from: aScope layer + 1) > 0
+]
+
 { #category : 'enumerating' }
 JsonnetInSuperNode >> replaceNodes: aBlock [
 

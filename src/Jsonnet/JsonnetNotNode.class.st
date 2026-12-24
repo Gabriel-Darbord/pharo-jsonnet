@@ -14,3 +14,9 @@ JsonnetNotNode class >> operator [
 
 	^ '!'
 ]
+
+{ #category : 'evaluating' }
+JsonnetNotNode >> valueOfBoolean: aBoolean frame: aFrame [
+
+	^ aBoolean not
+]

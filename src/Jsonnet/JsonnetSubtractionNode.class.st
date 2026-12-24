@@ -14,3 +14,9 @@ JsonnetSubtractionNode class >> operator [
 
 	^ '-'
 ]
+
+{ #category : 'evaluating' }
+JsonnetSubtractionNode >> valueOfNumber: leftValue with: rightValue frame: aFrame [
+
+	^ aFrame number: leftValue - rightValue at: location
+]

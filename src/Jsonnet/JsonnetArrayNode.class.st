@@ -24,6 +24,12 @@ JsonnetArrayNode >> elements: aCollection [
 	elements := aCollection
 ]
 
+{ #category : 'evaluating' }
+JsonnetArrayNode >> evaluateIn: aScope frame: aFrame [
+
+	^ elements collect: [ :each | each thunkNamed: JsonnetThunk elementName in: aScope ]
+]
+
 { #category : 'enumerating' }
 JsonnetArrayNode >> replaceNodes: aBlock [
 

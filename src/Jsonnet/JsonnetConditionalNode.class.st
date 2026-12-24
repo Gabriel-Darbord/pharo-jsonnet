@@ -52,6 +52,14 @@ JsonnetConditionalNode >> elseBranch: aNode [
 	elseBranch := aNode
 ]
 
+{ #category : 'evaluating' }
+JsonnetConditionalNode >> evaluateIn: aScope frame: aFrame [
+
+	^ ((aFrame booleanFrom: (condition evaluateIn: aScope frame: aFrame) at: location)
+		   ifTrue: [ thenBranch ]
+		   ifFalse: [ elseBranch ]) evaluateIn: aScope frame: aFrame
+]
+
 { #category : 'enumerating' }
 JsonnetConditionalNode >> replaceNodes: aBlock [
 

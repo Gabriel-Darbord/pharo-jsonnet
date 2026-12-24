@@ -14,3 +14,9 @@ JsonnetNegationNode class >> operator [
 
 	^ '-'
 ]
+
+{ #category : 'evaluating' }
+JsonnetNegationNode >> valueOfNumber: aFloat frame: aFrame [
+
+	^ aFloat negated
+]

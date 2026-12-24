@@ -3,12 +3,11 @@ I am the use of a variable: x. Once resolved, I know how many scopes outwards th
 "
 Class {
 	#name : 'JsonnetVariableNode',
-	#superclass : 'JsonnetNode',
+	#superclass : 'JsonnetEnteringNode',
 	#instVars : [
 		'name',
 		'depth',
-		'index',
-		'isTail'
+		'index'
 	],
 	#category : 'Jsonnet-Nodes',
 	#package : 'Jsonnet',
@@ -24,16 +23,21 @@ JsonnetVariableNode class >> named: aString [
 		  yourself
 ]
 
-{ #category : 'resolving' }
-JsonnetVariableNode >> beTail [
-
-	isTail := true
-]
-
 { #category : 'accessing' }
 JsonnetVariableNode >> depth [
 
 	^ depth
+]
+
+{ #category : 'evaluating' }
+JsonnetVariableNode >> evaluateIn: aScope frame: aFrame [
+
+	| scope thunk |
+	scope := aScope.
+	1 to: depth do: [ :each | scope := scope parent ].
+	thunk := scope at: index.
+	thunk isEvaluated ifTrue: [ ^ thunk value ].
+	^ thunk valueOn: (self frameFor: thunk in: aScope on: aFrame)
 ]
 
 { #category : 'instance creation' }
@@ -53,20 +57,6 @@ JsonnetVariableNode >> freeNames [
 JsonnetVariableNode >> index [
 
 	^ index
-]
-
-{ #category : 'initialization' }
-JsonnetVariableNode >> initialize [
-
-	super initialize.
-	isTail := false
-]
-
-{ #category : 'testing' }
-JsonnetVariableNode >> isTail [
-	"Answer whether my answer is that of the function around me."
-
-	^ isTail
 ]
 
 { #category : 'testing' }

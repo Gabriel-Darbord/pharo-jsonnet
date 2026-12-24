@@ -8,3 +8,9 @@ Class {
 	#package : 'Jsonnet',
 	#tag : 'Nodes'
 }
+
+{ #category : 'evaluating' }
+JsonnetImportStringNode >> evaluateIn: aScope frame: aFrame [
+
+	^ self importWith: [ :importer :file | importer textOf: file ] frame: aFrame
+]

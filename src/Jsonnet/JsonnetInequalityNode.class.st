@@ -20,7 +20,7 @@ JsonnetInequalityNode >> desugaredInObject: aBoolean [
 
 	super desugaredInObject: aBoolean.
 	^ (JsonnetNotNode at: location)
-		  expression: ((JsonnetEqualityNode at: location)
+		  expression: ((JsonnetEqualsNode at: location)
 				   left: left;
 				   right: right;
 				   yourself);

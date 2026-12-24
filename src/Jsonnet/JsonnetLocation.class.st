@@ -110,6 +110,13 @@ JsonnetLocation >> isSet [
 	^ line > 0
 ]
 
+{ #category : 'testing' }
+JsonnetLocation >> isShown [
+	"Answer whether a trace has a line for me."
+
+	^ self isSet or: [ fileName isNotEmpty ]
+]
+
 { #category : 'accessing' }
 JsonnetLocation >> line [
 

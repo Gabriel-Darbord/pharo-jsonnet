@@ -22,6 +22,12 @@ JsonnetObjectComprehensionNode class >> elementName [
 ]
 
 { #category : 'accessing' }
+JsonnetObjectComprehensionNode class >> elementNames [
+
+	^ #( '$arr' )
+]
+
+{ #category : 'accessing' }
 JsonnetObjectComprehensionNode >> array [
 
 	^ array
@@ -31,6 +37,29 @@ JsonnetObjectComprehensionNode >> array [
 JsonnetObjectComprehensionNode >> array: aNode [
 
 	array := aNode
+]
+
+{ #category : 'evaluating' }
+JsonnetObjectComprehensionNode >> evaluateIn: aScope frame: aFrame [
+	"Only the names of the fields are evaluated. A field whose name is null does not exist."
+
+	| elements |
+	elements := Dictionary new.
+	(array evaluateIn: aScope frame: aFrame) do: [ :each |
+			| scope name |
+			scope := JsonnetScope parent: aScope names: self class elementNames.
+			scope at: 1 put: each.
+			name := fieldName evaluateIn: scope frame: aFrame.
+			name ifNotNil: [
+					name jsonnetType == #string ifFalse: [
+						aFrame fail: ('field must be string, got: {1}' format: { name jsonnetType }) at: location ].
+					(elements includesKey: name) ifTrue: [ aFrame fail: ('duplicate field name: "{1}"' format: { name }) at: location ].
+					elements at: name put: each ] ].
+	^ JsonnetObject withLayer: (JsonnetComprehensionLayer new
+			   node: self;
+			   scope: aScope;
+			   elements: elements;
+			   yourself)
 ]
 
 { #category : 'accessing' }
@@ -71,7 +100,7 @@ JsonnetObjectComprehensionNode >> resolveIn: aStaticScope [
 	array := array resolveIn: aStaticScope
 ]
 
-{ #category : 'accessing' }
+{ #category : 'evaluating' }
 JsonnetObjectComprehensionNode >> value [
 
 	^ value
