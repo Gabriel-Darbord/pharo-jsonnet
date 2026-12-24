@@ -42,6 +42,12 @@ JsonnetAdditiveField >> frameFor: aContext in: aScope on: aFrame [
 	^ aFrame callAt: location context: aContext from: aScope
 ]
 
+{ #category : 'testing' }
+JsonnetAdditiveField >> isAdditive [
+
+	^ true
+]
+
 { #category : 'accessing' }
 JsonnetAdditiveField >> location [
 

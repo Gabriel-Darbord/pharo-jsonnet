@@ -25,7 +25,7 @@ JsonnetNativeNode >> function [
 ]
 
 { #category : 'accessing' }
-JsonnetNativeNode >> function: aNode [
+JsonnetNativeNode >> function: aFunction [
 
-	function := aNode
+	function := aFunction
 ]

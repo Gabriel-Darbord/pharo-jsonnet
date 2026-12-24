@@ -30,9 +30,9 @@ JsonnetObjectLayer >> fields [
 ]
 
 { #category : 'accessing' }
-JsonnetObjectLayer >> fields: aCollection [
+JsonnetObjectLayer >> fields: aDictionary [
 
-	fields := aCollection
+	fields := aDictionary
 ]
 
 { #category : 'tracing' }
@@ -71,6 +71,12 @@ JsonnetObjectLayer >> node: aNode [
 	node := aNode
 ]
 
+{ #category : 'fields' }
+JsonnetObjectLayer >> originOf: aString [
+
+	^ (fields at: aString) origin
+]
+
 { #category : 'tracing' }
 JsonnetObjectLayer >> outerScope [
 
@@ -84,9 +90,9 @@ JsonnetObjectLayer >> scope [
 ]
 
 { #category : 'accessing' }
-JsonnetObjectLayer >> scope: aNode [
+JsonnetObjectLayer >> scope: aScope [
 
-	scope := aNode
+	scope := aScope
 ]
 
 { #category : 'private' }

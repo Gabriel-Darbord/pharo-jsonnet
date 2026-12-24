@@ -22,9 +22,13 @@ BaselineOfJsonnet >> baseline: spec [
 	spec for: #common do: [
 			spec
 				package: 'Jsonnet';
-				package: 'Jsonnet-Tests' with: [ spec requires: #( 'Jsonnet' ) ].
+				package: 'Jsonnet-CommandLine' with: [ spec requires: #( 'Jsonnet' ) ];
+				package: 'Jsonnet-Inspector' with: [ spec requires: #( 'Jsonnet' ) ];
+				package: 'Jsonnet-Tests' with: [ spec requires: #( 'Jsonnet' 'Jsonnet-CommandLine' 'Jsonnet-Inspector' ) ].
 			spec
 				group: 'Core' with: #( 'Jsonnet' );
-				group: 'default' with: #( 'Core' );
+				group: 'CommandLine' with: #( 'Core' 'Jsonnet-CommandLine' );
+				group: 'Inspector' with: #( 'Core' 'Jsonnet-Inspector' );
+				group: 'default' with: #( 'CommandLine' 'Inspector' );
 				group: 'Tests' with: #( 'default' 'Jsonnet-Tests' ) ]
 ]

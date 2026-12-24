@@ -107,7 +107,7 @@ JsonnetObjectComprehensionNode >> value [
 ]
 
 { #category : 'accessing' }
-JsonnetObjectComprehensionNode >> value: anObject [
+JsonnetObjectComprehensionNode >> value: aNode [
 
-	value := anObject
+	value := aNode
 ]

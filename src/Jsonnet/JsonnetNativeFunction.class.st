@@ -135,9 +135,9 @@ JsonnetNativeFunction >> selector [
 ]
 
 { #category : 'accessing' }
-JsonnetNativeFunction >> selector: aNode [
+JsonnetNativeFunction >> selector: aSymbol [
 
-	selector := aNode
+	selector := aSymbol
 ]
 
 { #category : 'calling' }

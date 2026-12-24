@@ -33,6 +33,12 @@ JsonnetField >> evaluateIn: aScope named: aString frame: aFrame [
 	^ body evaluateIn: aScope frame: aFrame
 ]
 
+{ #category : 'testing' }
+JsonnetField >> isAdditive [
+
+	^ false
+]
+
 { #category : 'accessing' }
 JsonnetField >> name [
 
@@ -43,6 +49,13 @@ JsonnetField >> name [
 JsonnetField >> name: aString [
 
 	name := aString
+]
+
+{ #category : 'accessing' }
+JsonnetField >> origin [
+	"Answer where I am written, my name included."
+
+	^ JsonnetOrigin location: (name location to: body location) visibility: visibility isAdditive: self isAdditive
 ]
 
 { #category : 'resolving' }

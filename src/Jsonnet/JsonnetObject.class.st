@@ -112,9 +112,8 @@ JsonnetObject >> indexOfLayerWith: aString from: start [
 JsonnetObject >> isFieldEvaluated: aString [
 	"Answer whether the value of the field aString is known. Nothing is evaluated."
 
-	| index |
-	index := self indexOfLayerWith: aString from: 1.
-	^ index > 0 and: [ (self cacheAt: index) includesKey: aString ]
+	self knownValueOf: aString ifUnknown: [ ^ false ].
+	^ true
 ]
 
 { #category : 'tracing' }
@@ -129,10 +128,34 @@ JsonnetObject >> jsonnetType [
 	^ #object
 ]
 
+{ #category : 'fields' }
+JsonnetObject >> knownValueOf: aString ifUnknown: aBlock [
+	"Answer the value of the field aString if it was evaluated already, or the value of aBlock. Nothing is evaluated."
+
+	| index |
+	index := self indexOfLayerWith: aString from: 1.
+	index = 0 ifTrue: [ ^ aBlock value ].
+	^ (self cacheAt: index) at: aString ifAbsent: aBlock
+]
+
 { #category : 'accessing' }
 JsonnetObject >> layers [
 
 	^ layers
+]
+
+{ #category : 'fields' }
+JsonnetObject >> originsOf: aString [
+	"Answer a JsonnetOrigin for each layer that has the field aString, the one that gives its value first. Nothing is evaluated."
+
+	| index |
+	index := 0.
+	^ Array streamContents: [ :stream |
+			  [ (index := self indexOfLayerWith: aString from: index + 1) > 0 ] whileTrue: [
+					  | origin |
+					  origin := (layers at: index) originOf: aString.
+					  origin name: aString layer: index isEvaluated: ((self cacheAt: index) includesKey: aString).
+					  stream nextPut: origin ] ]
 ]
 
 { #category : 'initialization' }

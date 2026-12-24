@@ -21,9 +21,9 @@ JsonnetComprehensionLayer >> elements [
 ]
 
 { #category : 'accessing' }
-JsonnetComprehensionLayer >> elements: aCollection [
+JsonnetComprehensionLayer >> elements: aDictionary [
 
-	elements := aCollection
+	elements := aDictionary
 ]
 
 { #category : 'tracing' }
@@ -56,6 +56,12 @@ JsonnetComprehensionLayer >> node: aNode [
 	node := aNode
 ]
 
+{ #category : 'fields' }
+JsonnetComprehensionLayer >> originOf: aString [
+
+	^ JsonnetOrigin location: node value location visibility: #inherited isAdditive: false
+]
+
 { #category : 'tracing' }
 JsonnetComprehensionLayer >> outerScope [
 
@@ -69,9 +75,9 @@ JsonnetComprehensionLayer >> scope [
 ]
 
 { #category : 'accessing' }
-JsonnetComprehensionLayer >> scope: aNode [
+JsonnetComprehensionLayer >> scope: aScope [
 
-	scope := aNode
+	scope := aScope
 ]
 
 { #category : 'fields' }

@@ -48,6 +48,13 @@ JsonnetLayer >> locationOf: aString or: aLocation [
 	^ aLocation
 ]
 
+{ #category : 'fields' }
+JsonnetLayer >> originOf: aString [
+	"Answer a JsonnetOrigin for my field aString."
+
+	^ self subclassResponsibility
+]
+
 { #category : 'tracing' }
 JsonnetLayer >> outerScope [
 

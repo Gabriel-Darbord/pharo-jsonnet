@@ -24,9 +24,9 @@ JsonnetLimits >> characters [
 ]
 
 { #category : 'accessing' }
-JsonnetLimits >> characters: aCollection [
+JsonnetLimits >> characters: aNumber [
 
-	characters := aCollection
+	characters := aNumber
 ]
 
 { #category : 'accessing' }
@@ -36,9 +36,9 @@ JsonnetLimits >> elements [
 ]
 
 { #category : 'accessing' }
-JsonnetLimits >> elements: aCollection [
+JsonnetLimits >> elements: aNumber [
 
-	elements := aCollection
+	elements := aNumber
 ]
 
 { #category : 'accessing' }
@@ -48,9 +48,9 @@ JsonnetLimits >> importedBytes [
 ]
 
 { #category : 'accessing' }
-JsonnetLimits >> importedBytes: aCollection [
+JsonnetLimits >> importedBytes: aNumber [
 
-	importedBytes := aCollection
+	importedBytes := aNumber
 ]
 
 { #category : 'initialization' }
@@ -72,9 +72,9 @@ JsonnetLimits >> output [
 ]
 
 { #category : 'accessing' }
-JsonnetLimits >> output: aNode [
+JsonnetLimits >> output: aNumber [
 
-	output := aNode
+	output := aNumber
 ]
 
 { #category : 'accessing' }
@@ -84,9 +84,9 @@ JsonnetLimits >> stack [
 ]
 
 { #category : 'accessing' }
-JsonnetLimits >> stack: aNode [
+JsonnetLimits >> stack: aNumber [
 
-	stack := aNode
+	stack := aNumber
 ]
 
 { #category : 'accessing' }
@@ -96,7 +96,7 @@ JsonnetLimits >> steps [
 ]
 
 { #category : 'accessing' }
-JsonnetLimits >> steps: aCollection [
+JsonnetLimits >> steps: aNumber [
 
-	steps := aCollection
+	steps := aNumber
 ]

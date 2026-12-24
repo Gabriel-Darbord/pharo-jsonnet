@@ -21,9 +21,9 @@ JsonnetTailCall >> closure [
 ]
 
 { #category : 'accessing' }
-JsonnetTailCall >> closure: aNode [
+JsonnetTailCall >> closure: aClosure [
 
-	closure := aNode
+	closure := aClosure
 ]
 
 { #category : 'evaluating' }
@@ -40,9 +40,9 @@ JsonnetTailCall >> frame [
 ]
 
 { #category : 'accessing' }
-JsonnetTailCall >> frame: aNode [
+JsonnetTailCall >> frame: aFrame [
 
-	frame := aNode
+	frame := aFrame
 ]
 
 { #category : 'accessing' }
@@ -52,7 +52,7 @@ JsonnetTailCall >> scope [
 ]
 
 { #category : 'accessing' }
-JsonnetTailCall >> scope: aNode [
+JsonnetTailCall >> scope: aScope [
 
-	scope := aNode
+	scope := aScope
 ]

@@ -66,9 +66,9 @@ JsonnetStaticScope >> parent [
 ]
 
 { #category : 'accessing' }
-JsonnetStaticScope >> parent: aNode [
+JsonnetStaticScope >> parent: aStaticScope [
 
-	parent := aNode
+	parent := aStaticScope
 ]
 
 { #category : 'accessing' }

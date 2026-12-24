@@ -204,9 +204,9 @@ JsonnetNativeCall >> frame [
 ]
 
 { #category : 'accessing' }
-JsonnetNativeCall >> frame: aNode [
+JsonnetNativeCall >> frame: aFrame [
 
-	frame := aNode
+	frame := aFrame
 ]
 
 { #category : 'objects' }
@@ -460,9 +460,9 @@ JsonnetNativeCall >> scope [
 ]
 
 { #category : 'accessing' }
-JsonnetNativeCall >> scope: aNode [
+JsonnetNativeCall >> scope: aScope [
 
-	scope := aNode
+	scope := aScope
 ]
 
 { #category : 'numbers' }

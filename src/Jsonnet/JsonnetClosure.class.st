@@ -102,9 +102,9 @@ JsonnetClosure >> scope [
 ]
 
 { #category : 'accessing' }
-JsonnetClosure >> scope: aNode [
+JsonnetClosure >> scope: aScope [
 
-	scope := aNode
+	scope := aScope
 ]
 
 { #category : 'binding' }

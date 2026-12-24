@@ -25,3 +25,10 @@ JsonnetError >> report [
 
 	^ self subclassResponsibility
 ]
+
+{ #category : 'accessing' }
+JsonnetError >> reportWithLines: aNumber [
+	"Answer the same text. An error with a stack trace shows only aNumber lines of it."
+
+	^ self report
+]

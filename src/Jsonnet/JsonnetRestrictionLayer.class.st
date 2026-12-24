@@ -26,9 +26,9 @@ JsonnetRestrictionLayer >> hiddenSize [
 ]
 
 { #category : 'accessing' }
-JsonnetRestrictionLayer >> hiddenSize: aNode [
+JsonnetRestrictionLayer >> hiddenSize: aNumber [
 
-	hiddenSize := aNode
+	hiddenSize := aNumber
 ]
 
 { #category : 'accessing' }
@@ -38,9 +38,9 @@ JsonnetRestrictionLayer >> retained [
 ]
 
 { #category : 'accessing' }
-JsonnetRestrictionLayer >> retained: aNode [
+JsonnetRestrictionLayer >> retained: aDictionary [
 
-	retained := aNode
+	retained := aDictionary
 ]
 
 { #category : 'accessing' }

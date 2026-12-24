@@ -90,7 +90,9 @@ JsonnetDirectoryResolver >> prefixOf: aString [
 { #category : 'private' }
 JsonnetDirectoryResolver >> read: aFileReference atMost: aNumber [
 
-	^ aFileReference binaryReadStreamDo: [ :stream | stream next: aNumber ]
+	^ [ aFileReference binaryReadStreamDo: [ :stream | stream next: aNumber ] ]
+		  on: FileException
+		  do: [ self fail: 'the file cannot be read' ]
 ]
 
 { #category : 'private' }

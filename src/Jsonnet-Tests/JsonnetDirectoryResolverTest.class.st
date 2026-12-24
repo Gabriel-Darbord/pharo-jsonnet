@@ -175,6 +175,20 @@ JsonnetDirectoryResolverTest >> testRunFile [
 	self assert: (interpreter runFile: 'main') importCount equals: 2
 ]
 
+{ #category : 'tests' }
+JsonnetDirectoryResolverTest >> testUnreadableFile [
+	"The file is there when it is resolved, and gone when it is read."
+
+	| file |
+	file := resolver resolve: 'lib/a' from: 'main'.
+	(directory / 'root' / 'lib' / 'a') delete.
+	self
+		should: [ file readAtMost: 9 ]
+		raise: JsonnetImportError
+		whoseDescriptionIncludes: 'the file cannot be read'
+		description: 'The import must be refused'
+]
+
 { #category : 'private' }
 JsonnetDirectoryResolverTest >> write: aString to: aPath [
 

@@ -31,9 +31,9 @@ JsonnetValueLayer >> values [
 ]
 
 { #category : 'accessing' }
-JsonnetValueLayer >> values: aCollection [
+JsonnetValueLayer >> values: aDictionary [
 
-	values := aCollection
+	values := aDictionary
 ]
 
 { #category : 'fields' }

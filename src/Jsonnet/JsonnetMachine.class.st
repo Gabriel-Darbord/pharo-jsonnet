@@ -108,9 +108,9 @@ JsonnetMachine >> externalVariable: aString frame: aFrame ifAbsent: aBlock [
 ]
 
 { #category : 'accessing' }
-JsonnetMachine >> externalVariables: anObject [
+JsonnetMachine >> externalVariables: aDictionary [
 
-	externalVariables := anObject
+	externalVariables := aDictionary
 ]
 
 { #category : 'accessing' }
@@ -120,9 +120,9 @@ JsonnetMachine >> importer [
 ]
 
 { #category : 'accessing' }
-JsonnetMachine >> importer: anObject [
+JsonnetMachine >> importer: anImporter [
 
-	importer := anObject
+	importer := anImporter
 ]
 
 { #category : 'initialization' }
@@ -165,9 +165,9 @@ JsonnetMachine >> limits [
 ]
 
 { #category : 'accessing' }
-JsonnetMachine >> limits: anObject [
+JsonnetMachine >> limits: aJsonnetLimits [
 
-	limits := anObject
+	limits := aJsonnetLimits
 ]
 
 { #category : 'tail calls' }
@@ -223,9 +223,9 @@ JsonnetMachine >> trace: aString [
 ]
 
 { #category : 'accessing' }
-JsonnetMachine >> traceBlock: anObject [
+JsonnetMachine >> traceBlock: aBlock [
 
-	traceBlock := anObject
+	traceBlock := aBlock
 ]
 
 { #category : 'tracing' }

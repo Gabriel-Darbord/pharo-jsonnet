@@ -84,7 +84,7 @@ JsonnetRuntimeError >> trace [
 ]
 
 { #category : 'accessing' }
-JsonnetRuntimeError >> trace: aNode [
+JsonnetRuntimeError >> trace: lines [
 
-	trace := aNode
+	trace := lines
 ]
